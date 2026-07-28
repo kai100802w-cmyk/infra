@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Infra">
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Infra — ITインフラ知識</title>
+<style>
+:root{
+  --paper:#f6f7f9;--card:#fff;--ink:#0b1220;--ink2:#334155;--mute:#64748b;--faint:#94a3b8;
+  --line:#e3e7ed;
+  --net:#2563eb;--net-s:#eff6ff;
+  --srv:#d97706;--srv-s:#fffbeb;
+  --cld:#0891b2;--cld-s:#ecfeff;
+  --sec:#e11d48;--sec-s:#fff1f2;
+  --ops:#7c3aed;--ops-s:#f5f3ff;
+  --sto:#059669;--sto-s:#ecfdf5;
+  --db:#4338ca;--db-s:#eef2ff;
+  --dev:#db2777;--dev-s:#fdf2f8;
+  --hw:#475569;--hw-s:#f1f5f9;
+  --biz:#4d7c0f;--biz-s:#f7fee7;
+  --dark:#0b1220;--dark2:#182234;--dark3:#2c3a52;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"SF Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.65}
+button,input,textarea,select{font:inherit;color:inherit;border:none;background:none;outline:none}
+button{cursor:pointer}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+.nosel{-webkit-user-select:none;user-select:none}
+*:focus-visible{outline:2px solid var(--net);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+.pad{padding:0 18px}
+.top{padding-top:calc(env(safe-area-inset-top) + 24px)}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+h2.title{font-size:23px;font-weight:600;letter-spacing:-.01em;margin-top:3px}
+h3{font-size:14px;font-weight:600}
+.sm{font-size:13px}.xs{font-size:11.5px}.mute{color:var(--mute)}.faint{color:var(--faint)}
+b{font-weight:600}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+.btn{width:100%;border-radius:14px;padding:14px;font-size:16px;font-weight:600;background:var(--ink);color:#fff;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{background:#cbd5e1}
+.btn.ghost{background:#eef1f5;color:var(--ink2);font-weight:500}
+.btn.sm{padding:9px;font-size:13px;border-radius:11px}
+.row{display:flex;align-items:center;gap:9px}
+.between{display:flex;align-items:center;justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.wrap{display:flex;flex-wrap:wrap;gap:6px}
+
+/* カテゴリ色（ラックのケーブル色に由来） */
+.c-net{color:var(--net)}.b-net{background:var(--net)}.s-net{background:var(--net-s)}
+.c-srv{color:var(--srv)}.b-srv{background:var(--srv)}.s-srv{background:var(--srv-s)}
+.c-cld{color:var(--cld)}.b-cld{background:var(--cld)}.s-cld{background:var(--cld-s)}
+.c-sec{color:var(--sec)}.b-sec{background:var(--sec)}.s-sec{background:var(--sec-s)}
+.c-ops{color:var(--ops)}.b-ops{background:var(--ops)}.s-ops{background:var(--ops-s)}
+.c-sto{color:var(--sto)}.b-sto{background:var(--sto)}.s-sto{background:var(--sto-s)}
+.c-db{color:var(--db)}.b-db{background:var(--db)}.s-db{background:var(--db-s)}
+.c-dev{color:var(--dev)}.b-dev{background:var(--dev)}.s-dev{background:var(--dev-s)}
+.c-hw{color:var(--hw)}.b-hw{background:var(--hw)}.s-hw{background:var(--hw-s)}
+.c-biz{color:var(--biz)}.b-biz{background:var(--biz)}.s-biz{background:var(--biz-s)}
+
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
+.certtag{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:600;color:var(--mute);font-family:var(--mono)}
+.dot{width:6px;height:6px;border-radius:999px;display:inline-block;flex:none}
+
+/* 用語カード */
+.term{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.reading{font-size:11.5px;color:var(--faint);letter-spacing:.04em}
+.lvbar{display:flex;gap:3px}
+.lvbar i{width:9px;height:3px;border-radius:2px;background:#dde3ea;display:block}
+.lvbar i.on{background:currentColor}
+
+/* 現場エピソード */
+.field{border-left:3px solid currentColor;padding:9px 0 9px 12px;font-size:13.5px;line-height:1.8}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:40}
+.tab{flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--faint);position:relative}
+.tab.on{color:var(--ink);font-weight:600}
+.tab svg{width:20px;height:20px}
+.badge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--sec);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 5px;line-height:15px}
+
+/* 学習セッション（暗転） */
+.sess{position:fixed;inset:0;background:var(--dark);color:#e8edf5;display:flex;flex-direction:column;z-index:60}
+.sess .body{flex:1;overflow-y:auto;padding:0 20px}
+.progress{height:2px;background:var(--dark3);border-radius:2px;margin-top:11px}
+.progress>div{height:2px;background:#e8edf5;border-radius:2px;transition:width .3s}
+.rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.rate button{background:var(--dark2);border-radius:14px;padding:11px 5px;text-align:center;transition:transform .1s}
+.rate button:active{transform:scale(.95)}
+.rate .bar{height:3px;width:28px;border-radius:2px;margin:0 auto 7px;display:block}
+.rate .lb{font-size:12.5px;font-weight:600;color:#e8edf5;display:block}
+.rate .nx{font-size:10.5px;color:#7d8da3;display:block;margin-top:5px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);
+  background:var(--ink);color:#fff;padding:9px 17px;border-radius:999px;font-size:13.5px;z-index:70}
+.meter{height:6px;background:#eef1f5;border-radius:3px;overflow:hidden}
+.meter>div{height:6px;border-radius:3px;transition:width .5s}
+.warn{padding:8px 16px;font-size:11.5px;text-align:center}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React from "https://esm.sh/react@18.3.1";
+import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+import htm from "https://esm.sh/htm@3.1.1";
+const html = htm.bind(React.createElement);
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ══════════════════════════════════════════════════════════
+   知識データ
+   [id, 用語, よみ, cat, lv, 略語?, 一言, 説明, 現場, 資格[], 関連[]]
+   ══════════════════════════════════════════════════════════ */
+const RAW = [
+["nic","NIC","ニック","net",1,1,"サーバをネットワークにつなぐ物理/仮想の口","Network Interface Card。LANケーブルを挿す口そのもの。1台に複数枚あるのが普通で、業務用・管理用・バックアップ用と役割を分けて使う。仮想サーバでは仮想NICとして同じ概念が出てくる。","「NICが落ちた」は通信断を意味する。障害時はまず ip link show でUP/DOWNを見る。物理2枚を束ねて冗長化するのが定石で、その手段がボンディングやLACP。",["CCNA","LPIC","FE"],["bonding","lacp","mac","ethernet"]],
+["ipaddr","IPアドレス","アイピーアドレス","net",1,0,"ネットワーク上の住所","通信相手を特定する番号。IPv4は192.168.1.10のような32ビット、IPv6は128ビット。グローバル（インターネット上で一意）とプライベート（組織内のみ）に分かれる。","「疎通しない」の原因の多くはIP設計ミス。同一セグメントに重複IPがあると片方が通信不能になり、原因特定に時間がかかる典型例。",["CCNA","LPIC","FE"],["subnet","dns","nat","arp","dhcp","ipv6"]],
+["subnet","サブネットマスク","サブネットマスク","net",1,0,"IPのどこまでが「同じ町内」かを決める線引き","IPアドレスをネットワーク部とホスト部に分ける。/24なら先頭24ビットが同じ機器は直接通信でき、違えばルータを経由する。","設計で最初に決めるのがこれ。狭すぎるとIPが枯渇し、広すぎるとブロードキャストが増えて性能が落ちる。後から変えるのは極めて高コスト。",["CCNA","FE"],["ipaddr","vlan","router","broadcast","binary"]],
+["dns","DNS","ディーエヌエス","net",1,1,"名前をIPアドレスに変換する仕組み","Domain Name System。example.com を 93.184.x.x に変換する。世界中のサーバが階層的に分担し、結果は一定時間キャッシュされる。","「サイトが見えない」の犯人第1位。まず dig や nslookup で名前解決できるか切り分ける。TTLを短くし忘れて切替が反映されない事故も定番。",["CCNA","LPIC","SAA","FE"],["ttl","ipaddr","http","bind","mail"]],
+["ping","ping","ピング","net",1,0,"相手が生きているか確かめる最初の一手","ICMPを使って相手に「いますか」と問い、返事と往復時間を測る。到達性と遅延を同時に確認できる。","切り分けの第一歩。ただしICMPを遮断する機器も多く、ping不可＝障害とは限らない。応答するのにサービスが落ちている場合もあるので過信は禁物。",["CCNA","LPIC","FE"],["icmp","traceroute","latency"]],
+["router","ルータ","ルータ","net",1,0,"違うネットワーク同士をつなぐ機器","IPアドレスを見て、パケットを次にどこへ渡すか判断する。ネットワークの境界に置かれ、経路表（ルーティングテーブル）をもとに転送する。","「別セグメントに届かない」ときはルータの経路設定を疑う。デフォルトゲートウェイの設定漏れは新人が最も多く踏む地雷。",["CCNA","FE"],["switch","routing","gateway","subnet"]],
+["switch","スイッチ","スイッチ","net",1,0,"同じネットワーク内で機器同士をつなぐ機器","MACアドレスを見て、宛先のポートだけにフレームを送る。ハブと違い無関係なポートには流さないため効率が良い。","L2スイッチはMACで、L3スイッチはIPでも転送できる。ラック内の配線はほぼここに集約されるので、ポート管理表の整備が運用の生命線になる。",["CCNA","FE"],["mac","vlan","ethernet","stp","stackwise"]],
+["port","ポート番号","ポートバンゴウ","net",1,0,"1台のサーバの中でサービスを見分ける番号","IPが建物の住所なら、ポートは部屋番号。HTTPは80、HTTPSは443、SSHは22が慣例。0〜65535まである。","「サーバは生きてるのに繋がらない」ときはポートが空いているかを ss -ltnp や telnet で確認する。ファイアウォールで塞がれている例が非常に多い。",["CCNA","LPIC","FE"],["tcp","firewall","ssh","http"]],
+["tcp","TCP","ティーシーピー","net",2,1,"確実に届けることを優先する通信方式","Transmission Control Protocol。3ウェイハンドシェイクで接続を確立し、順序保証・再送・フロー制御を行う。信頼性が高いぶんオーバーヘッドがある。","パケットキャプチャでSYNばかり並んでいたら「相手に届いていない」、SYN/ACKが返るのにRSTなら「ポートが閉じている」と読める。この読み方は一生使う。",["CCNA","LPIC","FE"],["udp","port","mtu","api"]],
+["udp","UDP","ユーディーピー","net",2,1,"速さを優先し、確実性を捨てた通信方式","User Datagram Protocol。接続確立も再送もしない。届かなくても気にしないかわりに低遅延で軽い。DNS、SNMP、音声・映像で使われる。","「UDPだから落ちても気づかない」のが怖いところ。DNSやNTPの不調は静かに広範囲へ波及するため、監視で能動的に叩いて確認する必要がある。",["CCNA","LPIC","FE"],["tcp","dns","snmp","ntp"]],
+["mac","MACアドレス","マックアドレス","net",2,1,"NICに焼き付けられた世界で一意の番号","Media Access Control address。48ビットで、前半がベンダー識別子。同一ネットワーク内での宛先指定に使われ、ルータを越えると書き換わる。","スイッチのMACアドレステーブルを見れば「どのポートにどの機器がいるか」が分かる。配線ミスの特定や不正機器の発見に直結する実務スキル。",["CCNA","FE"],["nic","switch","arp","ethernet","binary"]],
+["arp","ARP","アープ","net",2,1,"IPからMACを調べる仕組み","Address Resolution Protocol。同一セグメント内で「このIPの人、MACを教えて」とブロードキャストで尋ねる。結果はARPテーブルに一定時間保持される。","IP重複やNIC交換の直後に通信できないのは、古いARPキャッシュが残っているため。arp -d でクリアすると直ることがある。切替時のGratuitous ARPも重要。",["CCNA","LPIC"],["mac","ipaddr","broadcast","vrrp"]],
+["vlan","VLAN","ブイラン","net",2,1,"1台のスイッチを論理的に分割する技術","Virtual LAN。物理配線はそのままに、ポートをグループ分けして別ネットワークとして扱う。フレームにVLAN IDのタグを付けて識別する。","本番/検証/管理を物理分離せずに分けられるのでコスト削減の定番。タグ設定漏れによる「なぜか通信できない」は現場で頻発するトラブル。",["CCNA","FE"],["switch","trunk","subnet","stp","privatevlan","vtp"]],
+["dhcp","DHCP","ディーエイチシーピー","net",2,1,"IPアドレスを自動で配る仕組み","Dynamic Host Configuration Protocol。起動した機器にIP・サブネット・ゲートウェイ・DNSをまとめて貸し出す。貸出期間をリース時間と呼ぶ。","サーバは固定IPが原則。DHCPで運用すると再起動でIPが変わり、監視や許可リストが崩壊する。逆に端末側はDHCPでないと管理しきれない。",["CCNA","LPIC","FE"],["ipaddr","subnet","gateway","dns"]],
+["nat","NAT","ナット","net",2,1,"プライベートIPをグローバルIPに変換する仕組み","Network Address Translation。組織内の多数の端末が少数のグローバルIPを共有してインターネットに出られるようにする。ポートも変換するNAPTが一般的。","外から中への通信は基本的にできないため、公開サーバにはポートフォワードや別経路が必要。ログのIPが全部同じに見えるので追跡が難しくなる副作用もある。",["CCNA","SAA","FE"],["ipaddr","firewall","router","port"]],
+["gateway","デフォルトゲートウェイ","デフォルトゲートウェイ","net",2,0,"宛先が分からないときの出口","経路表に載っていない宛先へのパケットを、とりあえず渡す先のルータ。自セグメント外への通信はすべてここを通る。","設定漏れの症状は「同じセグメントには繋がるが外に出られない」。この症状を聞いた瞬間にゲートウェイを疑えるようになると、切り分けが一気に速くなる。",["CCNA","LPIC","FE"],["router","routing","subnet","ipaddr"]],
+["icmp","ICMP","アイシーエムピー","net",2,1,"通信の制御とエラー通知を担うプロトコル","Internet Control Message Protocol。pingやtracerouteが使う。到達不能・時間超過・パケット過大などを送信元に知らせる役割を持つ。","セキュリティ上ICMPを全遮断する設計があるが、やりすぎるとPath MTU Discoveryが壊れて大きな通信だけ失敗する厄介な障害を生む。",["CCNA","LPIC"],["ping","traceroute","mtu","pmtud"]],
+["traceroute","traceroute","トレースルート","net",2,0,"どの経路を通っているか可視化するコマンド","TTLを1ずつ増やしながらパケットを送り、途中のルータを順に炙り出す。Windowsではtracert。","「遅い」の切り分けで必須。どのホップで遅延が跳ねるかを見る。ただし途中機器がICMPを返さず * と表示されることも多く、そこだけで断定してはいけない。",["CCNA","LPIC"],["ping","icmp","ttl","routing"]],
+["mtu","MTU","エムティーユー","net",3,1,"1回で送れるパケットの最大サイズ","Maximum Transmission Unit。イーサネットは通常1500バイト。これを超えるデータは分割される。ジャンボフレームでは9000バイト程度に拡張する。","VPNやトンネルでヘッダが増えると実質MTUが下がり「pingは通るのに大きなファイル転送だけ失敗する」という難解な障害になる。infra担当が必ず一度は踏む。",["CCNA","LPIC"],["pmtud","icmp","tcp","vpn","gre"]],
+["lacp","LACP","エルエーシーピー","net",3,1,"複数のLANケーブルを束ねて1本に見せる規格","Link Aggregation Control Protocol。IEEE 802.3ad。帯域を合算しつつ、1本切れても通信を継続できる。両端で設定を合わせる必要がある。","片側だけLACP設定という事故が起きるとループやフラッピングを招く。増速目的でも1本のセッションは1リンクしか使わないため、期待通り速くならない点に注意。",["CCNA","LPIC"],["bonding","nic","switch","ha","etherchannel"]],
+["bonding","ボンディング","ボンディング","net",3,0,"サーバ側で複数NICを束ねる機能","Linuxの機能で、active-backup（冗長のみ）やbalance系（負荷分散）などモードを選ぶ。チーミングと呼ばれることもある。","「片系ケーブルを抜いて通信が継続するか」の試験は構築時の必須項目。設定したつもりで実際は冗長になっていない、という状態が本番障害で露見するのが最悪のパターン。",["LPIC"],["lacp","nic","ha"]],
+["stp","STP","エスティーピー","net",3,1,"スイッチのループを防ぐ仕組み","Spanning Tree Protocol。冗長化のために配線をループさせると、ブロードキャストが無限に回り続けてネットワークが停止する。STPは一部ポートを論理的に塞いでループを断つ。","ループ事故はネットワーク全断という最悪の障害を起こす。「とりあえず空きポートにケーブルを挿した」が原因になることが実際にある。BPDUガードで守る。",["CCNA"],["switch","vlan","broadcast","ha","rstp"]],
+["vrrp","VRRP","ブイアールアールピー","net",3,1,"ルータを冗長化して仮想IPを引き継ぐ仕組み","Virtual Router Redundancy Protocol。複数台で1つの仮想IPを共有し、主系が落ちたら待機系が引き継ぐ。切替時にGratuitous ARPでMACの変更を周知する。","切替は数秒で終わるが、その間のセッションは切れる。「HA構成なら無停止」と誤解されがちなので、設計時に切替時間と影響範囲を明示しておくべき。",["CCNA"],["arp","ha","router","cluster"]],
+["ospf","OSPF","オーエスピーエフ","net",3,1,"組織内で経路を自動計算するプロトコル","Open Shortest Path First。リンクステート型で、各ルータがネットワーク全体の地図を持ち最短経路を計算する。エリアで分割して規模を抑える。","静的経路と違い障害時に自動で迂回する。ただし全体が地図を共有するため、設計を誤ると1箇所の変更が広範囲に再計算を引き起こす。",["CCNA"],["routing","bgp","router","subnet","ospf_lsa","area","eigrp","bfd"]],
+["bgp","BGP","ビージーピー","net",3,1,"インターネット全体の経路を交換するプロトコル","Border Gateway Protocol。AS（自律システム）同士が「うちを通るとここへ行けます」と広告し合う。インターネットの背骨。","設定ミスが世界規模の障害になることで有名。クラウドの専用線接続でも使うため、インフラ担当は基本動作を理解しておく必要がある。",["CCNA","SAA"],["ospf","routing","anycast","bgp_attr","redistribute"]],
+["routing","ルーティングテーブル","ルーティングテーブル","net",3,0,"どの宛先をどこへ送るかの一覧表","宛先ネットワークと次の転送先（ネクストホップ）の対応表。最も長く一致する経路（ロンゲストマッチ）が選ばれる。","ip route でいつでも確認できる。「通信できない」の切り分けでは、まず自分の経路表に相手への道があるかを見る。往路はあるが復路がない、という非対称も頻出。",["CCNA","LPIC"],["router","gateway","ospf","bgp"]],
+["proxy","プロキシ","プロキシ","net",3,0,"通信を代理して中継するサーバ","クライアントの代わりに外部へアクセスするフォワードプロキシと、サーバの手前に立つリバースプロキシがある。キャッシュ・認証・ログ取得も担う。","企業ネットワークでは外部通信がプロキシ必須のことが多く、yumやgit、curlが繋がらない原因になる。環境変数 http_proxy の設定漏れは新人の定番。",["LPIC","SAA","AP"],["lb","http","firewall","tls"]],
+["lb","ロードバランサ","ロードバランサ","net",3,0,"複数サーバに負荷を振り分ける機器・サービス","L4（IP/ポート）で分けるものとL7（URLやヘッダ）で分けるものがある。ヘルスチェックで異常なサーバを自動的に切り離す。","「1台落ちてもサービス継続」の要。ただしヘルスチェックの条件が甘いと、死にかけのサーバに振り分け続ける。セッション維持（スティッキー）の設計も論点。",["CCNA","SAA","AP"],["proxy","ha","healthcheck","http","session","graceful"]],
+["pmtud","Path MTU Discovery","パスエムティーユーディスカバリ","net",4,0,"経路上の最小MTUを自動的に見つける仕組み","大きなパケットを分割禁止フラグ付きで送り、途中で弾かれたらICMPの「Fragmentation Needed」を受け取ってサイズを下げる。","ファイアウォールがそのICMPを落とすと、送信側は永遠に大きいまま送り続けブラックホール化する。原因が非常に見えにくい高難度障害の代表。",["CCNA"],["mtu","icmp","tcp","mss"]],
+["mss","MSS","エムエスエス","net",4,1,"TCPが1回で運べるデータ本体の最大サイズ","Maximum Segment Size。MTUからIPヘッダとTCPヘッダを引いた値。通常1460バイト。接続確立時に双方が提示し小さい方が採用される。","トンネル環境ではMSSクランプ（強制的に小さくする設定）で問題を回避するのが定石。PMTUDが壊れている環境の実質的な救済策。",["CCNA"],["mtu","pmtud","tcp"]],
+["anycast","Anycast","エニーキャスト","net",5,0,"同じIPを世界中に置き、最寄りに届ける技術","同一IPアドレスを複数拠点から広告し、経路的に最も近い拠点へ誘導する。DNSルートサーバやCDNの基盤技術。","拠点障害時は経路広告を止めるだけで自動的に他拠点へ流れる。設計の美しさと引き換えに、どこに着いたか分かりにくく障害切り分けが難しい。",["SAA"],["bgp","dns","cdn","routing"]],
+["ecmp","ECMP","イーシーエムピー","net",5,1,"同じコストの複数経路に分散する仕組み","Equal Cost Multi-Path。等価な経路が複数あるとき、フロー単位でハッシュ分散する。帯域を増やしつつ冗長性も得る。","パケット単位でなくフロー単位なので、単一の大きな転送は速くならない。またハッシュの偏りで特定リンクだけ混む「偏流」が起きることがある。",["CCNA"],["routing","lacp","bgp","ospf"]],
+["linux","Linux","リナックス","srv",1,0,"インフラの現場で最も使われるOS","オープンソースのOS。RHEL系（RHEL/Rocky/AlmaLinux）とDebian系（Ubuntu/Debian）が二大系統で、コマンドや設定ファイルの場所が微妙に違う。","求人票の「Linuxできる方」はGUIではなくCLIで運用できることを指す。まず ls / cd / cat / grep / ps / df を体に入れるところから。",["LPIC","FE"],["shell","systemd","process","permission","boot"]],
+["ssh","SSH","エスエスエイチ","srv",1,1,"サーバに安全にログインする手段","Secure Shell。通信を暗号化してリモート操作する。パスワード認証より公開鍵認証が推奨。標準ポートは22。","踏み台（bastion）経由でしか本番に入れない構成が一般的。鍵の管理は超重要で、退職者の鍵が残っていたという指摘は監査で必ず出る。",["LPIC","SAA","FE"],["port","pubkey","bastion","permission"]],
+["process","プロセス","プロセス","srv",1,0,"実行中のプログラム1つ1つ","OSが管理する実行単位。PIDという番号が振られ、親子関係を持つ。ps や top で一覧できる。","「サーバが重い」ときはまず top でCPUとメモリを食っているプロセスを特定する。原因プロセスを止める前に、なぜ増えたかを記録するのが良い運用。",["LPIC","FE"],["linux","systemd","memory","cpu"]],
+["permission","パーミッション","パーミッション","srv",1,0,"ファイルへのアクセス権限","所有者・グループ・その他に対して読み(r)・書き(w)・実行(x)を設定する。755や644のような数値で表す。","「動かない」原因の定番。特にSSH秘密鍵は600でないと拒否される。逆に困って777にするのは事故のもとで、レビューで必ず指摘される。",["LPIC","FE"],["linux","ssh","user","selinux"]],
+["shell","シェル","シェル","srv",1,0,"コマンドを受け付けて実行する対話環境","bashやzshが代表。コマンド実行のほか、変数・条件分岐・繰り返しを使ったスクリプトも書ける。","定型作業をシェルスクリプト化できるかで生産性が大きく変わる。ただし本番での for ループは影響範囲が大きいので、echo で空撃ちしてから実行するのが鉄則。",["LPIC","FE"],["linux","cron","process"]],
+["systemd","systemd","システムディー","srv",2,0,"Linuxのサービスを管理する仕組み","起動処理とサービス（デーモン）の管理を担う。systemctl start/stop/status/enable で操作し、ログは journalctl で見る。","「再起動したらサービスが上がらない」の原因は enable し忘れ。構築時のチェックリストに必ず入れるべき項目。",["LPIC"],["process","linux"]],
+["cron","cron","クロン","srv",2,0,"決まった時刻に処理を自動実行する仕組み","分・時・日・月・曜日の5項目で実行タイミングを指定する。crontab -e で編集。","実行されない原因の大半は環境変数とパス。対話シェルと違いPATHが最小なので、コマンドは絶対パスで書く。ログを残さない設定にすると失敗に気づけない。",["LPIC","FE"],["shell","systemd","log"]],
+["memory","メモリとスワップ","メモリトスワップ","srv",2,0,"作業机の広さと、あふれた分の一時置き場","物理メモリが足りなくなるとディスク上のスワップ領域へ退避する。スワップは桁違いに遅いため、多発すると性能が急落する。","free -h でavailableを見る。バッファ/キャッシュを使用中と誤読して「メモリ不足だ」と騒ぐのは新人あるある。本当に危険なのはスワップイン/アウトの多発。",["LPIC","FE"],["process","oom","cpu","disk","cache_mem"]],
+["df","ディスク使用率","ディスクシヨウリツ","srv",2,0,"ディスクの空き容量","df -h で容量、du で内訳を見る。inode（ファイル管理情報）の枯渇でも「容量不足」になる点が盲点。","ログの肥大でルート領域が100%になり、ログインすらできなくなる事故は定番中の定番。ログローテーションの設定は構築時の必須作業。",["LPIC","FE"],["inode","logrotate","lvm","disk"]],
+["inode","inode","アイノード","srv",3,0,"ファイルの管理情報を保持する枠","ファイル1つにつき1つ消費される。容量に余裕があってもinodeが尽きると新規ファイルを作れない。df -i で確認する。","小さいファイルを大量生成するシステムで発生する。「空きはあるのに書けない」という一見矛盾した症状を見たらこれを疑う。",["LPIC"],["df","filesystem","disk"]],
+["user","ユーザとグループ","ユーザトグループ","srv",2,0,"誰が何をできるかの基本単位","各ユーザはUID、グループはGIDを持つ。rootは全権限を持つ特別なユーザ。","本番作業はrootではなく一般ユーザ＋sudoが原則。誰が何をしたかを追えるようにするためで、監査対応にも直結する。",["LPIC","FE"],["permission","sudo","ssh","ldap"]],
+["sudo","sudo","スードゥー","srv",2,0,"一時的に管理者権限で実行する仕組み","許可されたコマンドだけを昇格実行できる。実行履歴がログに残るのが最大の利点。","sudo su - で root になりっぱなしにすると履歴の意味が薄れる。何をどこまで許すかを /etc/sudoers で絞るのが本来の使い方。",["LPIC"],["user","permission","audit"]],
+["log","syslogとログ","シスログトログ","srv",2,0,"システムの出来事の記録","/var/log 以下に蓄積される。syslogは重要度（severity）と分類（facility）で整理され、外部のログサーバへ転送できる。","障害対応は「ログを時系列で並べる」ことから始まる。サーバ内だけに残すと消失リスクがあるため、集約基盤に送るのが現在の標準。",["LPIC","FE","AP"],["logrotate","monitoring","systemd"]],
+["lvm","LVM","エルブイエム","srv",3,1,"ディスクを柔軟に切り分ける仕組み","Logical Volume Manager。物理ディスクをまとめて、論理的なボリュームとして切り出す。無停止で拡張できるのが強み。","構築時にLVMにしておかないと、容量不足時の対応が非常に苦しくなる。「とりあえずLVM」は多くの現場での既定路線。",["LPIC"],["df","filesystem","raid","disk"]],
+["raid","RAID","レイド","srv",3,1,"複数ディスクを束ねて冗長性や速度を得る技術","RAID1はミラーで安全性、RAID5はパリティで容量効率、RAID10は両取り。1本壊れても動き続けられる構成が基本。","RAIDはバックアップではない。誤削除やランサムウェアには無力。また再構築（リビルド）中は性能が落ち、そこで2本目が壊れる事故が現実に起きる。",["LPIC","FE"],["disk","backup","lvm","sto_iops"]],
+["filesystem","ファイルシステム","ファイルシステム","srv",3,0,"ディスク上でファイルを管理する方式","Linuxではext4とXFSが主流。ジャーナリング機能により、突然の電源断でも整合性を保ちやすい。","XFSは縮小できないという制約があり、設計時に知らないと後で詰む。マウントオプション（noatimeなど）で性能が変わる点も実務的。",["LPIC"],["inode","lvm","mount","disk"]],
+["oom","OOM Killer","オーオーエムキラー","srv",4,1,"メモリ枯渇時にプロセスを強制終了する機能","Out Of Memory Killer。システム全体の停止を避けるため、Linuxカーネルが最もスコアの高いプロセスを選んで殺す。","「原因不明でDBが落ちた」の真相がこれ、というのは非常に多い。dmesg や journalctl に記録が残るので、まずそこを見る癖をつける。",["LPIC"],["memory","process","log","kernel"]],
+["conntrack","コネクション追跡","コネクショントラッキング","srv",4,0,"通信の状態を記憶して戻りを許可する仕組み","ステートフルなファイアウォールやNATが、確立済み通信を覚えておくためのテーブル。上限を超えると新規接続が落ちる。","高トラフィック環境で「突然新規接続だけ失敗する」原因になる。dmesg に table full のメッセージが出る。上限のチューニングが必要になる典型例。",["LPIC"],["nat","firewall","tcp","kernel"]],
+["cloud","オンプレとクラウド","オンプレトクラウド","cld",1,0,"自社で持つか、借りるかの違い","オンプレミスは自社設備に機器を置く方式。クラウドは事業者の設備を必要な分だけ借りる方式。初期費用・調達期間・拡張性が大きく異なる。","「クラウドは安い」とは限らない。常時フル稼働ならオンプレが安いこともある。負荷変動が大きいシステムほどクラウドの利点が出る、という判断軸を持つ。",["SAA","FE","AP"],["iaas","region","cost","vpc","migration7r","warch"]],
+["iaas","IaaS/PaaS/SaaS","アイアース・パース・サース","cld",1,1,"どこまでを事業者に任せるかの区分","IaaSはサーバやネットワークまで、PaaSは実行環境まで、SaaSはアプリまで提供される。任せる範囲が広いほど運用は楽だが自由度は下がる。","インフラ担当の主戦場はIaaSとPaaSの境目。「どこまでが自分の責任範囲か」を責任共有モデルとして理解しておかないと、障害時に対応が止まる。",["SAA","FE"],["cloud","vpc","container"]],
+["region","リージョンとAZ","リージョントエーゼット","cld",2,1,"クラウドの地理的な配置単位","リージョンは国・地域単位の大きなくくり。AZ（アベイラビリティゾーン）はその中の独立したデータセンター群で、電源も回線も分離されている。","「AZを2つ以上またぐ」のが可用性設計の基本。同一AZに全部置くと、そのAZの障害でサービス全断になる。設計レビューで必ず確認される点。",["SAA"],["cloud","ha","vpc","multiregion"]],
+["vpc","VPC","ブイピーシー","cld",2,1,"クラウド上に作る自分専用のネットワーク","Virtual Private Cloud。CIDRを決めてサブネットを切り、ルートテーブルやゲートウェイを設定する。オンプレのネットワーク設計がそのまま活きる領域。","CIDRは後から変えづらいので最初の設計が命。オンプレや他VPCと接続する予定があるのにIP帯が重複していると、接続できず作り直しになる。",["SAA"],["subnet","region","sg","nat","routing","tgw","privatelink","dx"]],
+["sg","セキュリティグループ","セキュリティグループ","cld",2,0,"クラウド上の仮想ファイアウォール","インスタンス単位で通信を許可する。原則として許可のみを書き、書いていないものは拒否される。戻りの通信は自動的に許可されるステートフル方式。","「繋がらない」の切り分けでは、SG・ネットワークACL・OS側ファイアウォールの3層を順に確認する。どれか1つで塞がれていれば通らない。",["SAA"],["firewall","vpc","port"]],
+["autoscale","オートスケーリング","オートスケーリング","cld",3,0,"負荷に応じてサーバ台数を自動増減する仕組み","CPU使用率などの指標をもとに、閾値を超えたら増やし、下回ったら減らす。コスト最適化と可用性を両立させる。","縮退時に処理中のリクエストを落とさないための猶予設定が肝。またスケールアウトには数分かかるため、急峻なスパイクには間に合わないことを設計で見込む。",["SAA"],["lb","ha","monitoring","container"]],
+["iam","IAM","アイエーエム","cld",3,1,"誰が何をできるかを制御する仕組み","Identity and Access Management。ユーザ・ロール・ポリシーで権限を定義する。最小権限の原則が基本方針。","アクセスキーの漏洩は最悪の事故。コードにキーを書かずロールを使う、が鉄則。GitHubへの誤コミットで高額請求という事例は繰り返し起きている。",["SAA","SC"],["pubkey","mfa","audit","permission","org"]],
+["container","コンテナ","コンテナ","cld",3,0,"アプリと依存関係をまとめて動かす軽量な箱","OSのカーネルを共有しつつ、プロセスやファイルシステムを分離する。仮想マシンより起動が速く軽い。Dockerが代表格。","「自分の環境では動く」問題を解消できるのが最大の価値。ただしコンテナ内のログやデータは消えるため、永続化と集約の設計が別途必要になる。",["SAA","LPIC","AP"],["docker","k8s","iaas","netns"]],
+["k8s","Kubernetes","クバネティス","cld",4,1,"多数のコンテナを自動で運用する基盤","K8sと略す。コンテナの配置・自動復旧・スケール・ローリング更新を宣言的に管理する。Pod、Service、Deploymentが基本単位。","強力だが学習コストと運用負荷が非常に高い。小規模なら過剰投資になることも多く、「本当に必要か」を問える人が現場では重宝される。",["SAA"],["container","docker","autoscale","iac","k8s_obj","helm"]],
+["iac","IaC","アイエーシー","cld",4,1,"インフラをコードで定義し自動構築する手法","Infrastructure as Code。TerraformやCloudFormationで構成をコード化する。同じ環境を何度でも再現でき、変更履歴もGitで追える。","手作業の構築は必ずズレる。IaCなら検証と本番を同一に保てる。ただし手動変更（ドリフト）が混ざると事故のもとなので、運用ルールが不可欠。",["SAA"],["k8s","container","git","cicd","idempotent"]],
+["tls","TLS/SSL","ティーエルエス","sec",2,1,"通信を暗号化して盗聴・改ざんを防ぐ仕組み","Transport Layer Security。SSLは旧名だが慣用的に使われる。サーバ証明書で相手を確認し、鍵を交換して以降の通信を暗号化する。","証明書の期限切れによる全断は今も定期的に起きる大事故。期限監視の自動化は必須。HTTPSはHTTP over TLSのこと。",["CCNA","SAA","FE","SC"],["cert","http","pubkey","port"]],
+["cert","サーバ証明書","サーバショウメイショ","sec",3,0,"そのサーバが本物であることの証明書","認証局（CA）が発行し、ドメイン名と公開鍵を結びつける。ブラウザはCAの署名を検証して信頼するかを判断する。","中間証明書の設定漏れは「PCでは見えるがスマホでエラー」という分かりにくい症状を生む。SSL Labsなどの外部チェックで確認する習慣を持つ。",["SAA","SC"],["tls","pubkey","dns"]],
+["pubkey","公開鍵暗号","コウカイカギアンゴウ","sec",3,0,"公開鍵と秘密鍵のペアで守る暗号方式","公開鍵で暗号化したものは対応する秘密鍵でしか復号できない。逆に秘密鍵で署名したものは公開鍵で検証できる。","SSHもTLSもこの上に成り立つ。秘密鍵は絶対に共有しない、パスフレーズを付ける、パーミッションは600、が現場の基本作法。",["SAA","FE","SC"],["ssh","tls","cert","mfa"]],
+["firewall","ファイアウォール","ファイアウォール","sec",2,0,"通信を許可・拒否で制御する防壁","送信元・宛先・ポート・プロトコルの条件で通信を選別する。デフォルト拒否にして必要なものだけ開けるのが原則。","「とりあえず全開放して後で絞る」は絞られないまま本番稼働する。逆に絞りすぎて業務が止まる例もあり、要件の事前整理が実務では最重要。",["CCNA","LPIC","SAA","FE"],["port","sg","nat","conntrack","dot1x"]],
+["mfa","多要素認証","タヨウソニンショウ","sec",2,0,"パスワード以外の要素も求める認証","知識（パスワード）・所持（スマホ・トークン）・生体（指紋）のうち2つ以上を組み合わせる。パスワード漏洩だけでは突破されない。","管理者アカウントへのMFA必須化は監査の定番指摘事項。クラウドのルートアカウントは特に厳重に守る必要がある。",["SAA","FE","SC"],["iam","pubkey","audit"]],
+["waf","WAF","ワフ","sec",4,1,"Webアプリ特有の攻撃を防ぐ防御層","Web Application Firewall。SQLインジェクションやクロスサイトスクリプティングなど、通常のFWでは防げないアプリ層の攻撃を検知・遮断する。","誤検知で正常な業務通信を止めてしまう事故が起きやすい。まず検知のみのモードで運用し、ログを見てから遮断へ移行するのが安全な導入手順。",["SAA","SC","AP"],["firewall","http","proxy"]],
+["zerotrust","ゼロトラスト","ゼロトラスト","sec",4,0,"社内だからと信用しない設計思想","従来の「境界の内側は安全」という前提を捨て、すべてのアクセスを都度検証する。デバイス・ユーザ・コンテキストを毎回確認する。","リモートワークの普及で一気に主流化した。VPNで社内に入れば何でも見られる構成は、1台の端末侵害で全社に波及するため見直しが進んでいる。",["SC","AP"],["mfa","iam","vpn","audit"]],
+["vuln","脆弱性管理","ゼイジャクセイカンリ","sec",3,0,"既知の弱点を把握して塞ぐ活動","CVE番号で管理される既知の脆弱性を、影響範囲の評価（CVSS）とともに追跡し、パッチ適用の優先度を決める。","「全部すぐ当てる」は現実的でない。事業影響と攻撃可能性で優先順位をつける判断力が問われる。インターネット公開面から先に、が基本方針。",["SC","FE","AP"],["audit","waf","isms"]],
+["snmp","SNMP","エスエヌエムピー","ops",3,1,"機器の状態を監視するための標準プロトコル","Simple Network Management Protocol。監視サーバが機器へ問い合わせるポーリングと、機器から異常を通知するトラップの2方式がある。","ネットワーク機器の監視といえばこれ。コミュニティ名がpublicのまま放置されているのは典型的な脆弱性で、監査で必ず指摘される。",["CCNA","LPIC","FE"],["monitoring","udp","log"]],
+["monitoring","監視とアラート","カンシトアラート","ops",2,0,"異常を検知して人に知らせる仕組み","死活監視・リソース監視・サービス監視の3層で考える。閾値を超えたら通知するが、鳴りすぎると誰も見なくなる。","アラート疲れは実在の問題。「本当に人を起こす必要があるか」で通知先と重大度を分ける。対応手順が書けないアラートは、そもそも不要な可能性が高い。",["SAA","FE","AP"],["snmp","slo","oncall","log","observability","netflow","ipsla","capacity"]],
+["ha","可用性と冗長化","カヨウセイトジョウチョウカ","ops",2,0,"止まらないようにする考え方","単一障害点（SPOF）をなくすのが基本。機器・電源・回線・拠点それぞれで冗長化を検討する。99.9%なら年間8.7時間の停止を許容する意味。","「冗長化したから安心」ではなく、切替が本当に動くかの試験が重要。年1回の切替訓練を実施していない冗長構成は、いざというとき機能しないことが多い。",["CCNA","SAA","FE","AP"],["spof","vrrp","lb","region","backup","availability","chaos"]],
+["spof","単一障害点","タンイツショウガイテン","ops",2,1,"そこが壊れると全部止まる箇所","Single Point Of Failure。冗長化されていない機器・回線・電源・人。設計レビューではこれを洗い出すことが目的の一つ。","見落としがちなのは「その作業ができる人が1人だけ」という人的SPOF。手順書と権限の共有も冗長化の一部という視点を持つと評価される。",["FE","AP"],["ha","backup","runbook"]],
+["backup","バックアップとリストア","バックアップトリストア","ops",2,0,"壊れたときに戻すための備え","フル・差分・増分の方式があり、世代管理と保管場所の分離が重要。3-2-1ルール（3コピー・2媒体・1つは別拠点）が指針。","「バックアップは取れているがリストアしたことがない」現場は多い。復旧試験をしていないバックアップは存在しないのと同じ、というのが実務の共通認識。",["LPIC","SAA","FE","AP"],["rto","raid","ha","dr","sec_backup"]],
+["rto","RTO/RPO","アールティーオー・アールピーオー","ops",3,1,"どれだけ早く戻すか、どこまで戻すか","RTO（目標復旧時間）は復旧までにかけてよい時間。RPO（目標復旧時点）は失ってよいデータの量を時間で表したもの。","この2つが決まらないとバックアップ方式もDR構成も決められない。「なるべく早く」では設計できないので、事業側と数値で合意するのが最初の仕事。",["SAA","FE","AP"],["backup","dr","ha","slo","bcp"]],
+["slo","SLI/SLO/SLA","エスエルアイ・オー・エー","ops",4,1,"サービス品質を数値で約束する枠組み","SLIは測定する指標、SLOは自分たちの目標値、SLAは顧客との契約。SLOを下回った余裕分をエラーバジェットと呼ぶ。","SRE的な運用の中核概念。100%を目指すのではなく、許容できる失敗量を決めて開発速度とのバランスを取る、という発想の転換が要点。",["AP"],["monitoring","ha","oncall","rto","errorbudget"]],
+["oncall","オンコールと一次対応","オンコール","ops",3,0,"障害時に呼び出される当番と初動","検知→影響確認→暫定対応→恒久対応の順で動く。まずサービスを戻すことが最優先で、原因究明は後回しでよい。","新人が最初に任される役割。焦って設定を変えるより、まず状況を記録して報告する方が価値が高い。何をしたかを残さないと後の分析ができない。",["AP"],["monitoring","runbook","postmortem","slo","incident"]],
+["postmortem","ポストモーテム","ポストモーテム","ops",4,0,"障害を振り返って再発を防ぐ記録","時系列・影響・原因・対応・再発防止策をまとめる。個人を責めない（ブレームレス）文化が前提。","「人為ミス」で終わらせず、なぜミスできる仕組みだったかまで掘るのが良いポストモーテム。この文化がある現場は成長が速い。",["AP"],["oncall","runbook","slo","monitoring"]],
+["runbook","手順書とランブック","テジュンショ","ops",2,0,"作業と障害対応の再現可能な記録","誰がやっても同じ結果になるよう、コマンドと判断基準を明記する。障害対応用のものを特にランブックと呼ぶ。","深夜に眠い頭で読むことを想定して書くと質が上がる。「〜を確認する」ではなく、具体的なコマンドと期待される出力まで書くのが実用的。",["FE","AP"],["oncall","postmortem","spof","cicd","change"]],
+["cicd","CI/CD","シーアイシーディー","ops",3,1,"テストと配布を自動化する仕組み","Continuous Integration / Continuous Delivery。コードの変更を自動でテストし、問題なければ自動的に配布する。","インフラ担当もパイプラインの構築・保守に関わることが多い。デプロイの自動化は「戻せること（ロールバック）」まで含めて設計するのが要点。",["SAA","AP"],["iac","git","container","runbook"]],
+["ntp","NTP","エヌティーピー","ops",2,1,"サーバの時刻を合わせるプロトコル","Network Time Protocol。上位のサーバから正確な時刻を取得し、少しずつ補正する。階層をstratumで表す。","時刻がずれるとログの突き合わせができず障害調査が破綻する。証明書の検証やKerberos認証も失敗する。地味だが極めて重要。",["CCNA","LPIC","FE"],["udp","log","cert","monitoring"]],
+["sto_iops","IOPS","アイオップス","sto",3,1,"ストレージが1秒間に処理できるI/O回数","Input/Output Per Second。スループット（MB/s）とは別の指標で、細かいランダムアクセスが多いDBではIOPSが効く。","「CPUもメモリも余裕なのに遅い」の原因はここが多い。iostat の await（待ち時間）と %util を見る。クラウドでは課金と直結する設計パラメータ。",["SAA","LPIC","AP"],["disk","raid","latency","df","index_db"]],
+["san","SAN/NAS","サン・ナス","sto",3,1,"ストレージをネットワーク越しに使う2方式","SANはブロック単位で、サーバからはローカルディスクのように見える。NASはファイル単位で、NFSやSMBで共有する。","DBはSAN、共有ファイルはNASという住み分けが一般的。NASの応答遅延はサーバ側でI/O待ちとして現れ、原因が分かりにくい障害になる。",["SAA","LPIC","AP"],["nfs","sto_iops","disk"]],
+["objectstorage","オブジェクトストレージ","オブジェクトストレージ","sto",3,0,"ファイルをAPIで出し入れする保管庫","S3が代表。階層構造ではなくキーで管理し、ほぼ無限に拡張できる。安価で耐久性が非常に高い一方、部分更新には向かない。","ログの長期保管やバックアップの置き場として定番。公開設定のミスによる情報漏洩事故が繰り返し起きているので、アクセス権の確認は必須。",["SAA"],["backup","iam","cloud","cdn"]],
+["ethernet","イーサネット","イーサネット","net",2,0,"有線LANの世界標準規格","フレームという単位でデータを運ぶ。1Gbps/10Gbps/25Gbpsなどの速度があり、ケーブルの種類（カテゴリ）で上限が決まる。","「1Gしか出ない」原因がケーブルのカテゴリ不足やオートネゴシエーションの失敗ということがある。ethtool で実際のリンク速度を確認する。",["CCNA","FE"],["nic","switch","mac","mtu"]],
+["broadcast","ブロードキャスト","ブロードキャスト","net",2,0,"同一ネットワーク全体への一斉送信","ARPやDHCPで使われる。届く範囲をブロードキャストドメインと呼び、ルータで区切られる。","この範囲が広すぎると無駄な通信が増えて全体が遅くなる。VLANで適切に分割するのが設計の基本。ブロードキャストストームは全断につながる。",["CCNA","FE"],["arp","dhcp","vlan","stp"]],
+["ttl","TTL","ティーティーエル","net",2,1,"パケットやキャッシュの有効期限","Time To Live。IPパケットではルータを通るたび1減り、0で破棄される（ループ防止）。DNSではキャッシュの保持時間を指す。","DNS切替の前にTTLを短くしておくのが定石。当日に短くしても古い値がキャッシュに残るので、数日前からの準備が必要。",["CCNA","LPIC","SAA"],["dns","icmp","traceroute","cdn"]],
+["http","HTTP/HTTPS","エイチティーティーピー","net",2,1,"Webの通信を担うプロトコル","リクエストとレスポンスで成り立つ。ステータスコードで結果を表し、2xxは成功、4xxはクライアント側、5xxはサーバ側の問題を示す。","502や504はロードバランサから見た「後ろのサーバが応答しない」を意味する。この読み分けができると障害の切り分けが一気に速くなる。",["SAA","FE","AP"],["tcp","tls","lb","proxy","dns","api","rest"]],
+["cdn","CDN","シーディーエヌ","net",3,1,"コンテンツを利用者の近くから配信する仕組み","Content Delivery Network。世界中のエッジサーバにキャッシュを置き、遅延を減らし元サーバの負荷を下げる。","更新したのに古い内容が見えるのはキャッシュのため。パージ（削除）の手順を運用に組み込んでおかないと、リリース時に必ず混乱する。",["SAA"],["ttl","http","anycast","proxy","cache"]],
+["vpn","VPN","ブイピーエヌ","net",3,1,"公衆網の上に安全な専用線を作る技術","Virtual Private Network。暗号化トンネルで拠点間や在宅環境を社内ネットワークに接続する。IPsecやSSL-VPNが代表。","トンネルのヘッダ分だけMTUが小さくなるため、大きな通信だけ失敗する障害が起きやすい。VPN装置自体がSPOFになりやすい点も設計上の注意点。",["CCNA","SAA","SC"],["mtu","tls","zerotrust","firewall","gre","dmvpn","sdwan"]],
+["disk","HDDとSSD","エイチディーディートエスエスディー","sto",1,0,"データを保存する装置の2大方式","HDDは磁気ディスクを回転させる方式で安価・大容量。SSDは半導体で高速・低遅延だが単価が高い。","用途で選び分ける。DBやOS領域はSSD、ログや長期保管はHDDという構成が典型。SSDは書き込み寿命があるので監視対象に入れる。",["FE","LPIC"],["sto_iops","raid","df","lvm"]],
+["cpu","CPU使用率とロードアベレージ","シーピーユー","srv",2,0,"サーバの忙しさを表す2つの指標","CPU使用率は瞬間的な割合。ロードアベレージは実行待ちを含むプロセス数の平均で、コア数と比べて判断する。","使用率が低いのにロードが高いなら、CPUではなくI/O待ちを疑う。この2つを混同したまま「サーバが重い」と報告すると原因究明が遠回りになる。",["LPIC","FE"],["process","memory","sto_iops","monitoring","cpu_arch"]],
+["logrotate","ログローテーション","ログローテーション","ops",2,0,"ログを世代管理して肥大化を防ぐ仕組み","一定サイズや期間でログファイルを切り替え、古いものを圧縮・削除する。Linuxでは logrotate が担当し /etc/logrotate.d/ に設定を置く。","設定漏れでディスクが100%になり、ログインすら不能になる事故は今も定期的に起きる。構築時のチェックリスト必須項目。保存期間は監査要件と要相談。",["LPIC","FE"],["log","df","audit","monitoring"]],
+["bastion","踏み台サーバ","フミダイサーバ","sec",3,0,"本番環境への唯一の入口となるサーバ","Bastion / Jump Server。管理者はまずここへログインし、そこから各サーバへ入る。アクセス経路を1本に絞ることで監査と制御を容易にする。","「本番に直接SSHできない」構成が現在の標準。ここのログが監査証跡になるため、操作記録の取得設定は必ず確認される。ここ自体がSPOFにもなる点に注意。",["SAA","LPIC","SC"],["ssh","audit","zerotrust","spof","firewall"]],
+["audit","監査ログ","カンサログ","sec",3,0,"誰がいつ何をしたかの証跡","操作・認証・権限変更の記録。改ざんされないよう別サーバへ転送し、保存期間を定めて管理する。","「作業した記憶がない変更」を追えるかどうかが分かれ目。本番作業をrootで行うと個人を特定できず、監査で必ず指摘される。sudoを使う理由の一つ。",["SC","FE","AP"],["log","sudo","bastion","mfa","iam"]],
+["git","Git","ギット","ops",2,0,"変更履歴を管理する仕組み","誰がいつ何を変えたかを記録し、いつでも過去に戻せる。ブランチで並行作業し、マージで統合する。","インフラでも設定ファイルやIaCのコードをGitで管理するのが標準。「サーバ上で直接vi」は履歴が残らず、事故時に何が変わったか分からなくなる。",["FE","AP"],["iac","cicd","runbook","branch"]],
+["docker","Docker","ドッカー","cld",3,0,"コンテナを作って動かす代表的なツール","Dockerfileから イメージを作り、それを元にコンテナを起動する。イメージはレイヤ構造で、変更部分だけが積み上がる。","イメージにOSごと入るため、脆弱性のスキャンとベースイメージの更新が運用課題になる。latestタグ運用は再現性を壊すので避けるのが定石。",["SAA","LPIC"],["container","k8s","iac","vuln"]],
+["kernel","カーネル","カーネル","srv",3,0,"OSの中核でハードウェアを制御する部分","メモリ・プロセス・デバイス・ネットワークを管理する。パラメータは sysctl で調整し、動作記録は dmesg で確認する。","高負荷環境ではファイルディスクリプタ上限やTCPのバッファなどカーネルパラメータの調整が必要になる。デフォルトのままで頭打ちになる例は多い。",["LPIC"],["process","memory","oom","conntrack","linux","ebpf","sysctl_tune"]],
+["dr","DR（災害対策）","ディーアール","ops",4,1,"拠点ごと失っても事業を続ける備え","Disaster Recovery。別リージョン・別データセンターに復旧環境を用意する。常時稼働のアクティブ/アクティブから、必要時に構築するコールドスタンバイまで段階がある。","コストと復旧時間はトレードオフ。RTO/RPOの合意なしにDR構成を決めることはできない。年1回の切替訓練を実施していないDRは機能しないと考えるべき。",["SAA","AP"],["rto","backup","ha","region","bcp"]],
+["latency","レイテンシとスループット","レイテンシトスループット","net",2,0,"「速い」の2つの意味","レイテンシは往復にかかる時間（ms）、スループットは単位時間あたりの転送量（Mbps）。太い回線でも遠ければ遅延は減らない。","「回線を太くしたのに速くならない」の答えがこれ。対話的な処理は遅延が、大容量転送は帯域が効く。どちらの問題かを見極めるのが最初の仕事。",["CCNA","SAA","FE"],["ping","traceroute","sto_iops","cdn","tcp"]],
+["nfs","NFS","エヌエフエス","sto",3,1,"Linux系でファイルを共有する仕組み","Network File System。サーバ側のディレクトリをネットワーク越しにマウントし、ローカルのように読み書きする。","NFSサーバが止まるとクライアントのプロセスがI/O待ちで固まり、ログインすら重くなる。hardマウントの挙動を理解していないと原因を見誤る。",["LPIC","AP"],["san","mount","filesystem","latency"]],
+["healthcheck","ヘルスチェック","ヘルスチェック","ops",3,0,"サーバが正常かを定期的に確かめる仕組み","ロードバランサや監視が一定間隔で応答を確認し、異常なら振り分けから外す。TCP接続の可否だけを見るものと、アプリの応答内容まで見るものがある。","ポートが開いているだけで正常と判定すると、DB接続が切れて500を返し続けるサーバに振り分け続けてしまう。アプリ層まで見る設計が重要。",["SAA","CCNA","AP"],["lb","monitoring","ha","http"]],
+["trunk","トランクポート","トランクポート","net",3,0,"複数VLANを1本のケーブルで運ぶ設定","フレームにVLANタグを付けて識別する（IEEE 802.1Q）。スイッチ間の接続やサーバの仮想化環境で使う。","許可VLANの設定漏れで「特定のVLANだけ通信できない」という症状が出る。アクセスポートと取り違えるのも定番のミス。",["CCNA"],["vlan","switch","ethernet","broadcast"]],
+["mount","マウント","マウント","srv",2,0,"ディスクをディレクトリツリーに接続すること","デバイスを特定のディレクトリに割り当てて使えるようにする。恒久的な設定は /etc/fstab に書く。","fstabの記述ミスは起動不能に直結する。編集後は必ず mount -a で検証してから再起動する、というのが現場の鉄則。",["LPIC"],["filesystem","lvm","nfs","df"]],
+["rdb","リレーショナルDB","リレーショナルデータベース","db",1,0,"表の形でデータを管理する仕組み","行と列からなる表（テーブル）にデータを保存し、表同士を関連づけて扱う。MySQL・PostgreSQL・Oracleが代表。","インフラ担当が最も気を遣うミドルウェア。停止＝業務停止に直結するため、冗長化・バックアップ・性能監視のすべてで最優先の扱いになる。",["FE","LPIC","AP"],["sql","transaction","index_db","replication","connpool"]],
+["sql","SQL","エスキューエル","db",1,1,"データベースを操作する言語","SELECT（取得）・INSERT（追加）・UPDATE（更新）・DELETE（削除）が基本。表の定義を変えるDDLと、データを操作するDMLに分かれる。","インフラでも障害調査で必ず使う。本番でのUPDATE/DELETEはWHERE句の付け忘れが致命傷になるので、必ずSELECTで対象を確認してから実行する。",["FE","AP","LPIC"],["rdb","join","index_db","transaction"]],
+["pk","主キーと外部キー","シュキートガイブキー","db",2,0,"行を一意に識別する列と、表をつなぐ列","主キー（PRIMARY KEY）は表の中で重複しない識別子。外部キー（FOREIGN KEY）は他の表の主キーを参照し、整合性を保つ。","外部キー制約があると削除の順序に制約が出る。移行作業やデータ削除で「制約違反で消せない」と詰まるのは、この理解不足が原因。",["FE","AP"],["rdb","normalize","join","sql"]],
+["index_db","インデックス","インデックス","db",2,0,"検索を速くするための索引","本の索引と同じで、目的の行に素早くたどり着ける。ただし追加・更新時にはインデックスの更新コストがかかる。","「DBが遅い」の原因の大半はインデックス不足かインデックスが効いていないSQL。EXPLAINで実行計画を確認するのが第一歩。付けすぎも書き込みを遅くする。",["FE","AP"],["sql","slowquery","sto_iops","rdb"]],
+["join","JOIN（結合）","ジョイン","db",2,0,"複数の表を関連づけて取り出す操作","INNER JOINは両方に存在する行のみ、LEFT JOINは左側の表を全部残す。結合条件を書き忘れると全組み合わせが返る。","結合条件の書き忘れによる直積（クロスジョイン）は、数百万行を返してDBを止める事故になる。本番でのSQLは必ずLIMITを付けて試すのが安全。",["FE","AP"],["sql","pk","index_db","slowquery"]],
+["normalize","正規化","セイキカ","db",3,0,"データの重複をなくす設計手法","第1〜第3正規形まで段階がある。重複を排除して更新の矛盾を防ぐが、進めるほど結合が増えて読み取りは遅くなる。","性能のために意図的に正規化を崩す（非正規化）判断もある。「正規化が正義」ではなく、更新頻度と読み取り頻度のバランスで決めるのが実務。",["FE","AP"],["rdb","pk","join","index_db"]],
+["transaction","トランザクション","トランザクション","db",2,0,"一連の処理をまとめて成功か失敗にする単位","COMMITで確定、ROLLBACKで取り消し。銀行の振込のように「引き落としだけ成功」を防ぐための仕組み。","長時間のトランザクションはロックを持ち続け、他の処理を止める。バッチ処理で全件を1トランザクションにすると本番が固まるので分割が定石。",["FE","AP"],["acid","deadlock","rdb","isolation"]],
+["acid","ACID特性","アシッドトクセイ","db",3,1,"トランザクションが満たすべき4つの性質","原子性（全部かゼロか）・一貫性（矛盾しない）・独立性（他と干渉しない）・永続性（確定したら消えない）。","この4つを守るためにDBは書き込み前ログ（WAL）を使う。ディスクのfsync性能がDB性能に直結するのは、この永続性の担保が理由。",["FE","AP"],["transaction","isolation","sto_iops","deadlock"]],
+["deadlock","デッドロック","デッドロック","db",3,0,"互いに相手のロック解放を待って進まなくなる状態","AがXを持ちYを待ち、BがYを持ちXを待つと永久に進まない。DBは検知して片方を強制的に中止する。","アプリのログに「Deadlock found」が出たら、テーブルへのアクセス順序が処理ごとにバラバラなことが原因。順序を統一すると解消する。",["AP"],["transaction","isolation","acid","slowquery"]],
+["isolation","分離レベル","ブンリレベル","db",4,0,"同時実行時にどこまで他の影響を見せるかの設定","READ COMMITTED、REPEATABLE READ、SERIALIZABLEなど。厳しくするほど整合性は上がるが、ロックが増えて性能は下がる。","MySQLとPostgreSQLでデフォルトが異なり、移行時に挙動が変わって障害になる。DBを乗り換える案件では必ず確認する項目。",["AP"],["transaction","acid","deadlock"]],
+["replication","レプリケーション","レプリケーション","db",3,0,"DBの内容を別サーバに複製し続ける仕組み","書き込み用のプライマリから読み取り用のレプリカへ複製する。読み取り負荷の分散と、障害時の切替先の確保が目的。","非同期複製では遅延（レプリケーションラグ）が発生し、書いた直後に読むと古いデータが返る。この挙動を知らないと原因不明のバグに見える。",["SAA","AP"],["rdb","ha","backup","dr"]],
+["slowquery","スロークエリ","スロークエリ","db",3,0,"実行に時間がかかっているSQL","一定時間を超えたSQLをログに記録する設定がある。DBの性能問題を特定する最初の手がかり。","「サーバが重い」の調査では、まずスロークエリログを見る。1本の重いSQLが全体を巻き込むことが多く、インデックス追加で劇的に改善する例は珍しくない。",["AP","LPIC"],["index_db","sql","monitoring","cpu"]],
+["nosql","NoSQL","ノーエスキューエル","db",3,1,"表形式にこだわらないデータベース群","キーバリュー型（Redis）、ドキュメント型（MongoDB）、列指向型などがある。柔軟でスケールしやすい反面、複雑な結合や厳密な整合性は苦手。","セッション保存やキャッシュにはRedisが定番。用途を誤ってRDBの代わりに使うと、整合性の担保をアプリ側で全部書く羽目になる。",["SAA","AP"],["rdb","cache","sharding","container"]],
+["connpool","コネクションプール","コネクションプール","db",3,0,"DB接続を使い回して負荷を減らす仕組み","接続の確立には時間がかかるため、あらかじめ作った接続を再利用する。最大数を超えると待たされる。","アプリのプール上限×サーバ台数がDBの最大接続数を超えると、突然「too many connections」で全断する。スケールアウト時に必ず確認すべき計算。",["AP","SAA"],["rdb","autoscale","latency","kernel"]],
+["sharding","シャーディング","シャーディング","db",4,0,"データを複数DBに分割して負荷を分散する手法","ユーザIDなどをキーに、どのDBに保存するかを決める。書き込み性能を水平に伸ばせる。","分割をまたぐ検索や集計が極端に難しくなる。「最後の手段」であり、まずインデックス改善・レプリカ・キャッシュを尽くしてから検討するのが定石。",["AP","SAA"],["replication","nosql","rdb","cache"]],
+["api","API","エーピーアイ","dev",1,1,"プログラム同士がやり取りする窓口","Application Programming Interface。決められた形式でリクエストを送ると、決められた形式で結果が返る。中身を知らなくても使える。","インフラ担当も監視やクラウド操作でAPIを叩く。障害時に「アプリのAPIが遅い」のか「その先のDBが遅い」のかを切り分ける力が問われる。",["FE","SAA","AP"],["rest","json","http","microservice"]],
+["rest","REST API","レストエーピーアイ","dev",2,0,"HTTPの作法に沿ったAPIの設計スタイル","URLで資源を表し、GET（取得）・POST（作成）・PUT（更新）・DELETE（削除）で操作する。状態を持たないのが原則。","ステートレスなので、ロードバランサでどのサーバに振っても動く。これが水平スケールしやすい理由で、インフラ設計と直結する重要な性質。",["FE","SAA","AP"],["api","http","json","lb","idempotent"]],
+["json","JSON","ジェイソン","dev",1,1,"データをやり取りする標準的な文字形式","JavaScript Object Notation。キーと値の組で表現する。人が読めて、ほぼすべての言語で扱える。","設定ファイル・API応答・ログの構造化と、現場のあらゆる場所に出てくる。jqコマンドで整形・抽出できると調査が一気に速くなる。",["FE","AP","LPIC"],["api","rest","log","iac"]],
+["framework","フレームワークとライブラリ","フレームワーク","dev",1,0,"開発を楽にする既製の部品と土台","ライブラリは必要なときに呼ぶ部品。フレームワークは全体の構造を決める土台で、その作法に従って書く。","サーバに何のフレームワークが載っているかで、必要なミドルウェアもログの出方も変わる。構築前にアプリ担当へ確認すべき項目。",["FE"],["api","oop","env","container"]],
+["compile","コンパイラとインタプリタ","コンパイラトインタプリタ","dev",2,0,"プログラムを実行可能にする2つの方式","コンパイラは事前に機械語へ翻訳する（C、Go、Java）。インタプリタは実行時に1行ずつ解釈する（Python、Ruby、PHP）。","Goで書かれたツールは1つのバイナリで動くのでサーバに配布しやすい。一方Pythonは実行環境の準備が必要で、バージョン差異が事故のもとになる。",["FE","AP"],["framework","env","container","cicd"]],
+["oop","オブジェクト指向","オブジェクトシコウ","dev",2,0,"データと処理をひとまとまりで扱う考え方","クラスという設計図からインスタンスを作る。カプセル化・継承・多態性が3本柱。","インフラ側でもTerraformのモジュール化やAnsibleのロール分割に同じ考え方が出てくる。「共通部分をまとめて再利用する」発想は分野を越えて効く。",["FE","AP"],["framework","compile","iac"]],
+["algorithm","アルゴリズムと計算量","アルゴリズムトケイサンリョウ","dev",3,0,"処理手順と、その効率を表す指標","計算量はO記法で表す。O(n)はデータが10倍なら10倍、O(n²)は100倍かかる。O(log n)はほとんど増えない。","「テストでは速いのに本番で遅い」の正体がこれ。データ量が増えたときに破綻する処理は、計算量を見れば事前に予測できる。",["FE","AP"],["datastruct","index_db","slowquery"]],
+["datastruct","データ構造","データコウゾウ","dev",3,0,"データの並べ方・持ち方の型","配列・リスト・スタック・キュー・ハッシュテーブル・木構造。用途に応じて検索や追加の速さが変わる。","DNSやルーティングテーブルは木構造、ARPテーブルはハッシュ。インフラの中身も結局はデータ構造でできている、と分かると理解が深まる。",["FE","AP"],["algorithm","routing","dns","index_db"]],
+["exception","例外処理","レイガイショリ","dev",2,0,"エラーが起きたときの受け止め方","try-catchのような構文で異常を捕まえ、ログを残して処理を続けるか安全に止める。握りつぶすと原因が分からなくなる。","「エラーが出ているはずなのにログに何もない」のは例外を握りつぶしている典型。アプリ担当との調査で必ず論点になる。",["FE","AP"],["log","test","monitoring"]],
+["test","テストの段階","テストノダンカイ","dev",2,0,"単体・結合・総合という検証の階層","単体は部品ごと、結合は部品同士のつなぎ、総合は本番相当の環境で全体を確認する。段階が上がるほど修正コストが高い。","インフラ担当は総合テストや負荷テストの環境準備を担当することが多い。本番と設定が違う検証環境では意味のあるテストにならない。",["FE","AP"],["cicd","exception","iac","runbook"]],
+["branch","ブランチ戦略","ブランチセンリャク","dev",3,0,"並行作業を安全に進めるための分岐ルール","本番用（main）から作業用ブランチを切り、レビュー後に統合する。GitFlowやGitHub Flowといった型がある。","インフラのコードも同じ流れで管理する。本番反映の前に必ずレビューを通す仕組みにしておくと、設定ミスの事故が目に見えて減る。",["AP"],["git","cicd","iac","test"]],
+["env","環境変数と設定管理","カンキョウヘンスウ","dev",2,0,"環境ごとに違う値をコードの外に出す仕組み","接続先やパスワードをコードに書かず、環境変数や設定ファイルで渡す。同じコードのまま検証と本番を切り替えられる。","「本番なのに検証DBを見ていた」という事故はここの管理不備。パスワードをGitに入れてしまう事故も多く、秘密情報の管理は別立てが必須。",["LPIC","SAA","SC"],["container","iac","iam","git"]],
+["session","セッションとCookie","セッショントクッキー","dev",2,0,"Webでログイン状態を保つ仕組み","サーバがセッションIDを発行し、ブラウザがCookieとして保持する。次のリクエストでそれを送ることで同一利用者と分かる。","複数サーバ構成でセッションを各サーバのメモリに持つと、振り分け先が変わった瞬間にログアウトする。Redis等に外出しするのが定石。",["FE","AP","SC"],["lb","nosql","http","cache"]],
+["cache","キャッシュ","キャッシュ","dev",3,0,"一度使った結果を保存して再利用する仕組み","計算やDB問い合わせの結果を一時保存し、次回は高速に返す。有効期限や無効化の設計が難しい。","「更新したのに古い内容が出る」の原因は常にキャッシュ。ブラウザ・CDN・アプリ・DBと何層もあるため、どこに残っているかの切り分けが要る。",["SAA","AP"],["cdn","nosql","ttl","session"]],
+["queue","メッセージキュー","メッセージキュー","dev",4,0,"処理を非同期に受け渡す待ち行列","送る側と処理する側を切り離し、あとで順に処理する。急な負荷の吸収と、システム間の疎結合に使う。","処理側が止まってもキューに溜まるだけで受付は継続できる。ただし溜まりすぎの監視を忘れると、復旧時に大量処理が走って二次障害になる。",["SAA","AP"],["microservice","monitoring","autoscale","nosql"]],
+["microservice","マイクロサービス","マイクロサービス","dev",4,0,"小さなサービスを組み合わせてシステムを作る方式","機能ごとに独立して開発・配布・スケールできる。一方でサービス間通信・障害の連鎖・監視の複雑さが増える。","インフラの負担は確実に増える。障害時にどのサービスが起点か追うため、分散トレーシングの導入がほぼ必須になる。",["SAA","AP"],["api","queue","k8s","container","tracing"]],
+["graceful","グレースフルシャットダウン","グレースフルシャットダウン","dev",4,0,"処理中のリクエストを守って安全に止める仕組み","新規受付を止め、処理中が終わるのを待ってから終了する。ロードバランサからの切り離しと組み合わせて使う。","これがないと、デプロイやオートスケールの縮退のたびにエラーが出る。「なぜかリリース時だけ500が出る」の原因はほぼこれ。",["SAA","AP"],["lb","autoscale","cicd","healthcheck"]],
+["idempotent","冪等性","ベキトウセイ","dev",4,0,"何度実行しても結果が同じになる性質","同じ操作を2回行っても1回と同じ状態になること。通信の再送やリトライが起きる環境では必須の考え方。","AnsibleやTerraformが冪等なのは、何度流しても同じ状態に収束させるため。手順書のコマンドも冪等に書くと、途中から再実行できて事故が減る。",["SAA","AP"],["iac","rest","runbook","queue"]],
+["binary","2進数と16進数","ニシンスウトジュウロクシンスウ","hw",1,0,"コンピュータが扱う数の表し方","2進数は0と1のみ。16進数は0〜9とA〜Fで、2進数4桁を1桁で表せるため簡潔に書ける。","サブネットマスクもMACアドレスも突き詰めればここ。/24が255.255.255.0である理由は、2進数で考えて初めて腑に落ちる。",["FE","CCNA"],["bit","subnet","mac","charcode"]],
+["bit","ビットとバイト","ビットトバイト","hw",1,0,"情報量の最小単位と、その8個ぶん","1ビットは0か1。8ビットで1バイト。回線速度はbps（ビット毎秒）、容量はB（バイト）で表すため8倍の差がある。","「1Gbpsの回線なのに125MB/sしか出ない」は正常。ビットとバイトの混同は見積もりミスに直結するので、単位の大文字小文字に注意する。",["FE","CCNA"],["binary","latency","ethernet","disk"]],
+["charcode","文字コード","モジコード","hw",2,0,"文字を数値で表す取り決め","UTF-8が現在の標準。日本語ではShift_JISやEUC-JPも残る。同じバイト列でも解釈が違えば文字化けする。","ログやCSVの文字化けは日常茶飯事。特に古いシステム連携ではShift_JISが出てくる。nkfやiconvで変換できると重宝される。",["FE","LPIC"],["binary","bit","log"]],
+["cpu_arch","CPUとコア・スレッド","シーピーユートコア","hw",2,0,"計算を担う部品と、その並列度","物理コアが実際の計算装置。ハイパースレッディングで1コアを2スレッドに見せる技術もある。クロック周波数と合わせて性能が決まる。","ロードアベレージはコア数と比べて判断する。4コアでロード4なら概ね飽和。仮想サーバでは他の利用者の影響を受けるスチール時間も見る。",["FE","LPIC"],["cpu","virtualization","process","cache_mem","gpu"]],
+["cache_mem","メモリ階層","メモリカイソウ","hw",3,0,"速さと容量が段階的に違う記憶装置の並び","レジスタ→CPUキャッシュ→メインメモリ→SSD→HDDの順に、速いが小さいものから遅いが大きいものへ並ぶ。","「メモリを増やせば速くなる」が効くのは、遅い層へのアクセスを減らせるから。DBがメモリを大量に使うのはキャッシュヒット率を上げるため。",["FE","AP"],["memory","cpu_arch","disk","cache"]],
+["virtualization","仮想化","カソウカ","hw",2,0,"1台の物理サーバを複数台に見せる技術","CPU・メモリ・ディスクを分割し、それぞれ独立したOSを動かす。物理資源の利用効率を大きく高める。","クラウドの土台がこれ。物理1台の障害が複数の仮想サーバに波及するため、重要なサーバは別の物理ホストに分散して配置する設計が要る。",["FE","SAA","AP"],["hypervisor","container","cloud","spof"]],
+["hypervisor","ハイパーバイザ","ハイパーバイザ","hw",3,0,"仮想マシンを動かす基盤ソフト","ハードウェア上で直接動くタイプ1（ESXi、KVM、Hyper-V）と、OS上で動くタイプ2がある。本番はタイプ1が主流。","リソースの過剰割り当て（オーバーコミット）は集約率を上げるが、同時に高負荷が重なると全仮想マシンが遅くなる。設計時の悩みどころ。",["SAA","AP","LPIC"],["virtualization","container","cpu_arch","memory"]],
+["boot","起動プロセスとBIOS/UEFI","キドウプロセス","hw",3,0,"電源投入からOSが立ち上がるまでの流れ","BIOS/UEFIがハードを初期化し、ブートローダ（GRUB）がカーネルを読み込み、systemdがサービスを起動する。","「再起動したら上がってこない」の切り分けは、この順序を知っているかで速度が変わる。どの段階で止まっているかを画面から判断する。",["LPIC"],["kernel","systemd","linux","mount"]],
+["datacenter","データセンター","データセンター","hw",2,0,"サーバを設置・運用する専用施設","耐震・電源二重化・空調・入退室管理を備える。ラックという棚に機器を並べ、U（ユニット）という高さの単位で管理する。","現地作業では入館申請が事前に必要で、当日飛び込みはできない。ケーブルのラベリングと配線図の整備が、後任の作業速度を決める。",["FE","CCNA"],["power","rack","ha","spof"]],
+["power","電源とUPS","デンゲントユーピーエス","hw",2,1,"停電に備える無停電電源装置","Uninterruptible Power Supply。停電時にバッテリで一定時間給電し、その間に安全にシャットダウンする。発電機と組み合わせることもある。","サーバは電源も二重化し、2系統の電源盤に分けて挿すのが基本。同じ系統に両方挿していて意味がなかった、という事例は実在する。",["FE","CCNA"],["datacenter","ha","spof","rack"]],
+["rack","ラックマウントとブレード","ラックマウント","hw",2,0,"サーバ機器の設置形状","ラックマウント型は1U・2Uといった厚みで棚に収める。ブレード型は専用筐体に薄い基板を差し込み、電源やネットワークを共有する。","重量とエアフローの制約があり、上限を超えるとラックの床荷重や冷却が破綻する。搭載計画は物理制約との戦いになる。",["FE"],["datacenter","power","nic","spof"]],
+["gpu","GPU","ジーピーユー","hw",3,1,"並列計算に特化した演算装置","Graphics Processing Unit。単純な計算を大量に同時実行できる。画像処理のほか、機械学習の学習処理で使われる。","AI基盤の需要で調達が難しく、電力と発熱も桁違い。GPUサーバを置くには電源容量と冷却の再設計が必要になることが多い。",["FE","SAA"],["cpu_arch","datacenter","power","virtualization"]],
+["waterfall","ウォーターフォール","ウォーターフォール","biz",1,0,"工程を順に進める開発の進め方","要件定義→設計→製造→テスト→運用と、前工程が終わってから次に進む。手戻りのコストが大きい。","インフラ構築案件は今もこの型が多い。要件定義で決めたサーバ台数を後から変えるのは難しいため、初期のヒアリングが決定的に重要になる。",["FE","AP"],["agile","requirement","wbs","test"]],
+["agile","アジャイルとスクラム","アジャイル","biz",2,0,"短い周期で作って直す進め方","1〜4週間のスプリント単位で動くものを作り、フィードバックを受けて改善する。スクラムはその代表的な型。","アプリ側がアジャイルでインフラがウォーターフォールだと衝突する。IaCとCI/CDで環境を素早く用意できる体制が求められる理由がここにある。",["FE","AP"],["waterfall","iac","cicd","requirement"]],
+["requirement","要件定義","ヨウケンテイギ","biz",2,0,"何を作るかを決めて合意する工程","機能要件（何ができるか）と非機能要件（性能・可用性・セキュリティ）に分かれる。インフラは主に非機能を担う。","「なるべく速く」「絶対に落ちないで」は要件ではない。応答◯秒以内、稼働率◯%と数値化して合意するのがインフラ担当の最初の仕事。",["FE","AP"],["rto","slo","wbs","waterfall","availability"]],
+["availability","稼働率の計算","カドウリツ","biz",3,0,"止まっていない時間の割合","99%なら年間3.65日、99.9%で8.76時間、99.99%で52分の停止を許容する。直列につなぐと全体の稼働率は掛け算で下がる。","「99.9%を目指す」と言うとき、その裏で何時間まで止まってよいかを即答できるかが分かれ目。桁が1つ増えるとコストは跳ね上がる。",["FE","AP","SAA"],["ha","slo","spof","rto"]],
+["incident","インシデントと問題管理","インシデントカンリ","biz",2,0,"障害の復旧と、原因の根絶を分けて扱う考え方","インシデント管理は「まず戻す」、問題管理は「二度と起こさない」。ITILで明確に区別される。","この2つを混同すると、復旧中に原因究明を始めて復旧が遅れる。まず戻す、原因は後、という判断を新人のうちに体に入れておくと強い。",["FE","AP"],["oncall","postmortem","itil","change"]],
+["itil","ITIL","アイティル","biz",3,1,"ITサービス運用のベストプラクティス集","インシデント・問題・変更・構成といった管理プロセスを体系化したもの。多くの企業の運用ルールがこれを土台にしている。","現場のルールが「なぜこうなっているか」の答えがITILにあることが多い。用語を知っていると、上流の会議で話が通じるようになる。",["AP"],["incident","change","asset","runbook"]],
+["change","変更管理","ヘンコウカンリ","biz",3,0,"本番への変更を審査・記録する仕組み","変更内容・影響範囲・戻し手順を事前に申請し、承認を得てから実施する。緊急変更は事後承認とする運用もある。","「ちょっとした設定変更」が最大の障害原因。戻し手順が書けない変更は実施すべきでない、というのが実務で叩き込まれる原則。",["AP"],["itil","runbook","incident","git"]],
+["wbs","WBSと工数見積もり","ダブリュービーエス","biz",3,1,"作業を分解して積み上げる計画手法","Work Breakdown Structure。作業を階層的に分解し、それぞれの工数を見積もって全体を算出する。人月という単位が使われる。","分解が粗いと見積もりは必ず外れる。インフラは調達リードタイムや承認待ちなど「待ち時間」が大きく、作業時間だけで見積もると破綻する。",["FE","AP"],["waterfall","requirement","contract"]],
+["contract","請負と準委任","ウケオイトジュンイニン","biz",2,0,"IT業界の代表的な契約形態","請負は成果物の完成に責任を負う。準委任（SES含む）は労務の提供に責任を負い、完成義務はない。指揮命令の所在も異なる。","自分がどの契約で働いているかは知っておくべき。準委任なのに客先から直接指揮命令を受けるのは偽装請負にあたる可能性がある、という論点がある。",["AP"],["industry","wbs","requirement"]],
+["industry","業界構造","ギョウカイコウゾウ","biz",2,0,"元請けから下請けへ流れる多重構造","発注元→元請け（SIer）→二次請け→三次請けと再委託が重なることがある。層が深いほど利益率と裁量は下がる傾向がある。","自社がどの位置にいるかで、任される範囲もキャリアの伸び方も変わる。設計から入れるか運用のみかは、この構造に大きく左右される。",["AP"],["contract","rfp","wbs"]],
+["rfp","RFPと提案","アールエフピー","biz",3,1,"発注側が要件を示し提案を募る文書","Request For Proposal。予算・要件・スケジュールを提示し、ベンダーが構成と見積もりを提案する。","インフラ担当も構成図と機器選定で関わることがある。非機能要件の読み取りが甘いと、受注後に大幅な赤字案件になる。",["AP"],["requirement","contract","industry","availability"]],
+["asset","資産管理とEOL","シサンカンリトイーオーエル","biz",2,1,"機器やソフトの台帳と、保守期限","End Of Life / End Of Support。サポートが切れると脆弱性が修正されなくなる。ライセンス管理も含めて台帳で追う。","「気づいたらサポート切れ」は監査で必ず指摘される。EOL情報は数年先まで把握し、更改の予算を前もって確保するのが運用担当の仕事。",["FE","AP"],["vuln","itil","cost","backup"]],
+["cost","CAPEXとOPEX","キャペックストオペックス","biz",3,1,"初期投資と運用経費という2つの費用区分","CAPEXは設備投資として資産計上し数年で償却する。OPEXは経費として都度計上する。オンプレはCAPEX中心、クラウドはOPEX中心。","クラウド移行の議論は技術だけでなく会計の話でもある。「安くなる」ではなく「費用の性質が変わる」と説明できると評価される。",["SAA","AP"],["cloud","asset","availability","costopt"]],
+["compliance","個人情報保護","コジンジョウホウホゴ","biz",2,0,"個人を識別できる情報の取り扱いルール","取得目的の明示、安全管理措置、第三者提供の制限などが法律で定められている。漏洩時は報告義務がある。","「テスト環境に本番データをコピーする」は典型的な違反リスク。マスキングした上で使うのが原則で、インフラ担当が止めるべき場面。",["FE","SC","AP"],["isms","audit","sec_backup","zerotrust"]],
+["isms","ISMSとPマーク","アイエスエムエス","biz",3,1,"情報セキュリティの管理体制の認証","ISMS（ISO27001）は情報資産全般、プライバシーマークは個人情報の取り扱いを審査・認証する。定期的な内部監査と更新審査がある。","取得企業では、作業記録や権限の棚卸しが「監査で見られる前提」で運用される。面倒に見えるルールの根拠がここにあることは多い。",["SC","AP"],["compliance","audit","vuln","change"]],
+["bcp","BCP（事業継続計画）","ビーシーピー","biz",3,1,"災害時にも事業を続けるための計画","Business Continuity Plan。何を優先的に復旧するか、代替手段は何か、誰が判断するかをあらかじめ定める。","DRはBCPの技術的な一部にすぎない。システムが復旧しても、人が出社できない・連絡が取れないでは事業は止まる、という視点が要る。",["AP","SC"],["dr","rto","availability","runbook"]],
+["sec_backup","バックアップの世代と隔離","バックアップセダイ","biz",3,0,"ランサムウェア対策としての保管方法","書き換え不能な保管（イミュータブル）や、ネットワークから切り離した保管（オフライン）で、攻撃者に消させない備えをする。","近年の攻撃はバックアップから先に破壊する。「バックアップがあるから大丈夫」が通用しなくなっており、隔離の有無が生死を分ける。",["SC","SAA","AP"],["backup","dr","compliance","vuln"]],
+["rstp","RSTP と MST","アールエスティーピー","net",5,1,"STPを高速化・VLAN単位に整理した後継規格","RSTP(802.1w)は収束を数十秒から数秒に短縮する。MST(802.1s)は複数VLANをインスタンスにまとめ、VLANごとにツリーを作る負荷を減らす。","旧STPのままだと切替に30〜50秒かかり、その間サービスが止まる。既存網の更改でまず確認すべき設定。MSTはインスタンス設計を誤ると経路が偏る。",["CCNP","NW"],["stp","vlan","switch","etherchannel"]],
+["etherchannel","EtherChannelの負荷分散","イーサチャネル","net",5,0,"束ねたリンクをどう振り分けるかの仕組み","送信元/宛先のMAC・IP・ポートのハッシュでリンクを選ぶ。PAgPはCisco独自、LACPは標準規格。","「8本束ねたのに1本しか使われない」はハッシュ対象の選択ミス。単一の大きなフローは分散されないため、対向のトラフィック特性に合わせて設定する。",["CCNP","NW"],["lacp","bonding","ecmp","switch"]],
+["stackwise","スタックとVSS","スタック","net",5,0,"複数の物理スイッチを1台として扱う技術","StackWiseやVSS/vPCにより、管理も設定も1台分になる。またがったEtherChannelを組めるためSTPを使わず冗長化できる。","構成はすっきりするが、ソフト更新時に全体が同時に落ちる設計だと単一障害点になる。分離アップグレード（ISSU）の可否を確認する。",["CCNP","NW"],["switch","spof","etherchannel","rstp"]],
+["privatevlan","プライベートVLAN","プライベートブイラン","net",6,0,"同一VLAN内でも端末同士を通信させない仕組み","Primary/Isolated/Communityに分け、Isolatedポート同士は同じサブネットでも通信できない。","データセンターの共用セグメントやホスティングで、他テナントへの横移動を防ぐのに使う。設計を誤ると必要な通信まで遮断する。",["CCNP","NW","SC"],["vlan","trunk","zerotrust","switch"]],
+["vtp","VTP","ブイティーピー","net",5,1,"VLAN情報をスイッチ間で同期する仕組み","VLAN Trunking Protocol。サーバモードのスイッチでVLANを作ると、同じドメインのスイッチへ伝播する。リビジョン番号の大きい方が優先される。","古い設定のスイッチを繋いだ瞬間、リビジョンが勝って全VLANが消える事故が有名。現在はトランスペアレントモードで使わない運用が主流。",["CCNP"],["vlan","trunk","switch","change"]],
+["eigrp","EIGRP","イーアイジーアールピー","net",5,1,"Cisco発の高速収束型ルーティングプロトコル","帯域と遅延からメトリックを計算し、代替経路(Feasible Successor)を事前に保持するため障害時の切替が速い。","OSPFより設定が簡単で収束も速いが、マルチベンダー環境では使えない。既存網がEIGRPなら、機器更改の選定に制約が出る点を意識する。",["CCNP"],["ospf","routing","bgp","redistribute"]],
+["ospf_lsa","OSPFのLSAとエリア","オーエスピーエフエルエスエー","net",6,1,"OSPFが交換する経路情報の種類とエリア設計","Type1/2はエリア内、Type3はエリア間、Type5は外部経路。Stub/NSSAなどのエリア種別で流す情報を絞り、負荷を抑える。","大規模網でエリア設計を誤ると、1箇所の障害が全域の再計算を招く。Type5の外部経路を絞れるかが安定性を左右する。",["CCNP","NW"],["ospf","routing","redistribute","area"]],
+["area","OSPFエリア0とABR","エリアゼロ","net",6,0,"バックボーンエリアと、それをつなぐルータ","全エリアはエリア0に接続する必要がある。複数エリアにまたがるルータをABR、外部と繋ぐルータをASBRと呼ぶ。","エリア0から分断されると経路が届かなくなる。物理的に繋げない場合の仮想リンクは応急処置であり、恒久設計にすべきでない。",["CCNP","NW"],["ospf","ospf_lsa","routing"]],
+["redistribute","経路再配布","ケイロサイハイフ","net",6,0,"異なるルーティングプロトコル間で経路を受け渡す設定","OSPFの経路をBGPへ、静的経路をOSPFへといった変換を行う。メトリックの体系が違うため変換ルールを明示する必要がある。","双方向に再配布するとループや経路の振動（フラッピング）が起きる。ルートマップとタグで確実に制御するのが必須。事故の起きやすい設定の筆頭。",["CCNP","NW"],["routing","routemap","ospf","bgp","eigrp"]],
+["routemap","ルートマップとPBR","ルートマップ","net",6,1,"条件に応じて経路や転送先を操作する仕組み","match（条件）とset（動作）で経路を選別・加工する。Policy Based Routingでは宛先以外の条件で転送先を変えられる。","「特定拠点のトラフィックだけ別回線へ」といった要件を実現する手段。ただし通常のルーティングから外れるため、障害時に追いにくくなる。",["CCNP","NW"],["routing","redistribute","bgp_attr","qos"]],
+["bgp_attr","BGPパス属性","ビージーピーパスゾクセイ","net",6,0,"BGPが経路を選ぶときの優先順位","Weight→Local Preference→AS_PATH長→Origin→MEDの順に比較する。Local Preferenceは自AS内の出口選択、AS_PATHプリペンドは入口の制御に使う。","マルチホーム環境で「行きと帰りで別回線」になる非対称は、この属性の理解不足が原因。回線コストと冗長性の設計に直結する。",["CCNP","NW"],["bgp","routemap","redistribute","anycast"]],
+["bfd","BFD","ビーエフディー","net",6,1,"リンク障害をミリ秒単位で検知する仕組み","Bidirectional Forwarding Detection。ルーティングプロトコル自身のタイマーより遥かに速く障害を検知し、切替を促す。","OSPFのデフォルト検知は40秒。BFDを併用すれば1秒未満になる。ただし検知が過敏すぎると微小な瞬断でフラッピングを起こす。",["CCNP","NW"],["ospf","bgp","ha","ecmp"]],
+["gre","GREトンネル","ジーアールイー","net",5,1,"任意のプロトコルをIPで包んで運ぶトンネル","Generic Routing Encapsulation。暗号化はしないため、通常IPsecと組み合わせる。ルーティングプロトコルも通せる。","追加ヘッダ24バイトぶんMTUが減る。MSSクランプを入れないと大きな通信だけ落ちる、という定番障害の温床になる。",["CCNP","NW"],["vpn","mtu","mss","dmvpn"]],
+["dmvpn","DMVPN","ディーエムブイピーエヌ","net",6,1,"拠点間を動的にトンネル接続する方式","Dynamic Multipoint VPN。NHRPで拠点のアドレスを解決し、必要なときだけ拠点同士の直接トンネルを張る。設定の増加を抑えられる。","拠点が数十を超えると、フルメッシュのトンネル設定は現実的でない。DMVPNなら本部の設定だけで拡張できるのが最大の利点。",["CCNP"],["gre","vpn","routing","sdwan"]],
+["vxlan","VXLAN と EVPN","ブイエックスラン","net",7,1,"L2をL3網の上に拡張するオーバーレイ技術","MACフレームをUDPで包んで運び、VNIで識別する。制御にBGP EVPNを使うことでMACの学習を効率化する。","データセンターで異なるラック間を同一L2に見せる用途が中心。物理は完全にL3で組めるためSTPから解放されるが、障害切り分けは二層構造になり難しくなる。",["CCNP","NW"],["vlan","bgp","datacenter","mtu","k8s_net"]],
+["mpls","MPLS と L3VPN","エムピーエルエス","net",7,1,"ラベルで転送し、顧客ごとに経路を分離する技術","Multi-Protocol Label Switching。IPを見ずにラベルで高速転送する。VRFで顧客ごとに独立した経路表を持たせるのがL3VPN。","通信事業者の閉域網サービスの中身がこれ。利用者側でも、拠点間接続の仕様書を読むためにVRFとルートターゲットの概念は理解が必要。",["CCNP","NW"],["bgp","vpn","routing","vrf"]],
+["vrf","VRF","ブイアールエフ","net",6,1,"1台のルータに複数の独立した経路表を持たせる仕組み","Virtual Routing and Forwarding。同じIPアドレス帯を持つ複数の顧客・部門を、1台の機器で衝突させずに収容できる。","管理系と業務系を1台で分離するときにも使う。「同じ機器なのに疎通しない」は、VRFが違うだけということが実際にある。",["CCNP","NW"],["mpls","routing","vlan","subnet"]],
+["lisp","LISP","リスプ","net",7,1,"位置と識別子を分離する経路制御方式","Locator/ID Separation Protocol。端末の識別子(EID)と、その所在(RLOC)を分けて管理し、移動しても同じ識別子を保てる。","SD-Accessの基盤技術。端末が別フロアに移動してもポリシーが追従する仕組みの裏側にある。単体で問われるより構成要素として理解する。",["CCNP"],["sdaccess","vxlan","routing","anycast"]],
+["qos","QoS の3ステップ","キューオーエス","net",5,1,"通信に優先度を付けて品質を守る仕組み","分類(どの通信か判別)→マーキング(DSCP等の印を付ける)→キューイング(優先度別に送出)の順で処理する。","帯域が足りている間は効果が見えないが、輻輳した瞬間に音声や業務系を守れるかが決まる。設計時に「何を最優先にするか」の合意が要る。",["CCNP","NW"],["policing","latency","mtu","voip","copp"]],
+["policing","ポリシングとシェーピング","ポリシングトシェーピング","net",6,0,"帯域を超えた通信の扱い方2種類","ポリシングは超過分を破棄またはマーク変更する。シェーピングはバッファに溜めて平準化して送る。前者は遅延が増えず、後者は破棄が減る。","契約帯域を超えると事業者側でポリシングされ、TCPが再送を繰り返して実効速度が激減する。「回線は空いているのに遅い」の一因。",["CCNP","NW"],["qos","tcp","latency","mtu"]],
+["multicast","マルチキャストとPIM","マルチキャスト","net",6,1,"同じデータを必要な相手だけに一斉配信する仕組み","宛先を224.0.0.0/4のグループアドレスにする。PIMがルータ間で配信ツリーを構築し、Sparse Modeではランデブーポイント(RP)を起点にする。","映像配信や金融の市況配信で使われる。RPが単一障害点になるため、Anycast RPで冗長化するのが定石。",["CCNP","NW"],["igmp","broadcast","routing","anycast"]],
+["igmp","IGMPスヌーピング","アイジーエムピースヌーピング","net",6,1,"マルチキャストを必要なポートだけに流す仕組み","スイッチがIGMPの参加要求を覗き見て、そのグループを要求したポートにだけ転送する。無効だと全ポートにあふれる。","これが無効なスイッチが1台混ざると、映像配信が全端末に流れてネットワークが飽和する。導入時の確認漏れが起きやすい。",["CCNP","NW"],["multicast","switch","broadcast","vlan"]],
+["voip","音声・映像トラフィックの特性","ボイスオーバーアイピー","net",5,0,"遅延・ジッタ・パケットロスに極端に弱い通信","音声は遅延150ms以内、ジッタ30ms以内、ロス1%未満が目安。TCPと違い再送しないため、失われた分は音切れになる。","「他は問題ないのに電話だけ品質が悪い」はQoS設定漏れの典型。優先キューへの分類が正しく効いているかを確認する。",["CCNP","NW"],["qos","udp","latency","policing"]],
+["dot1x","IEEE 802.1X","ハチマルニテンイチエックス","net",5,1,"接続時に認証してからネットワークを使わせる仕組み","端末(サプリカント)、スイッチ(オーセンティケータ)、認証サーバ(RADIUS)の3者で構成される。認証結果に応じてVLANを動的に割り当てられる。","「LANケーブルを挿せば繋がる」を止める基盤。認証失敗時に隔離VLANへ落とす設計にしないと、来客端末の対応で毎回手作業になる。",["CCNP","SC","NW"],["radius","vlan","zerotrust","mac","macsec"]],
+["radius","RADIUS と TACACS+","ラディウス","net",5,1,"認証・認可・課金を集中管理する仕組み","RADIUSは端末接続の認証で広く使われUDPベース。TACACS+はCisco系の機器管理向けで、認証と認可を分離しTCPで全体を暗号化する。","ネットワーク機器のログイン管理をTACACS+に寄せると、誰がどのコマンドを打ったかまで記録できる。退職者の権限剥奪も一元的に行える。",["CCNP","SC"],["dot1x","audit","mfa","iam"]],
+["netflow","NetFlow と sFlow","ネットフロー","net",5,1,"誰がどこへどれだけ通信したかを記録する仕組み","フロー単位で送信元・宛先・ポート・バイト数を集計しコレクタへ送る。sFlowはサンプリング方式で負荷が軽い。","「回線が飽和している」ときに、どの端末のどの通信が原因かを特定できる唯一の手段になることが多い。導入していないと調査が推測になる。",["CCNP","NW"],["monitoring","snmp","observability","latency"]],
+["span","SPAN と パケットキャプチャ","スパン","net",5,1,"通信をコピーして解析装置へ流す仕組み","SPANは同一スイッチ内、RSPANはVLAN経由、ERSPANはL3経由でミラーする。取得した通信はWiresharkやtcpdumpで解析する。","「ログでは分からない」段階の最終手段。ミラー先の帯域を超えると取りこぼすので、対象を絞って取得するのが実務のコツ。",["CCNP","NW","LPIC2"],["netflow","tcp","icmp","troubleshoot"]],
+["troubleshoot","切り分けの型","キリワケノカタ","ops",4,0,"障害箇所を機械的に絞り込む手順","OSI下層から順に確認する（物理→L2→L3→L4→アプリ）方式と、両端から中央へ詰める二分探索がある。","闇雲に設定を触るのが最悪。「どこまでは正常か」を確定させながら進めると、経験が浅くても原因に到達できる。報告もしやすくなる。",["CCNA","CCNP","AP"],["ping","traceroute","span","oncall"]],
+["ipsla","IP SLA","アイピーエスエルエー","net",5,1,"機器自身が定期的に疎通と品質を測る機能","ルータからpingやHTTP応答を定期実行し、遅延やロスを記録する。結果に応じて経路を切り替えるトラッキングも可能。","監視サーバから見えない拠点間の品質を測れる。回線事業者へ品質劣化を申告する際の客観的な証拠にもなる。",["CCNP","NW"],["monitoring","latency","routing","healthcheck"]],
+["copp","CoPP","シーオーピーピー","net",6,1,"機器のCPUへ向かう通信を制限する保護機能","Control Plane Policing。管理通信やルーティングプロトコル宛のパケットにレート制限をかけ、CPU枯渇を防ぐ。","スキャンやDoSで制御系CPUが100%になると、転送は生きていても管理も経路交換も止まる。大規模網では必須の設定。",["CCNP","SC"],["qos","firewall","conntrack","policing"]],
+["macsec","MACsec","マックセック","net",6,1,"L2区間の通信を暗号化する規格","IEEE 802.1AE。スイッチ間やスイッチと端末の区間をホップごとに暗号化する。TLSと違い経路上の全通信を保護できる。","データセンター間の暗号化や、物理的に信頼できない配線区間で使う。処理が重いため、対応ハードウェアが必要になる。",["CCNP","SC"],["dot1x","tls","ethernet","zerotrust"]],
+["ipv6","IPv6 の基礎","アイピーブイシックス","net",4,1,"128ビットに拡張された次世代のIPアドレス","16進数8ブロックで表記し、連続する0は::で省略する。ブロードキャストがなくマルチキャストとNDPで代替する。","アドレス枯渇対策だけでなく、モバイル網やクラウドでは既定になりつつある。デュアルスタック環境では名前解決がIPv6優先になり、思わぬ経路を通る。",["CCNA","CCNP","NW","FE"],["ipaddr","arp","dns","ipv6_trans"]],
+["ipv6_trans","IPv6移行技術","アイピーブイシックスイコウ","net",6,0,"IPv4とIPv6を共存させる手法","両方を持つデュアルスタック、IPv6をIPv4で包むトンネル、相互変換するNAT64/DNS64などがある。","移行期は両方の経路とフィルタを二重に管理することになり、設定漏れが片方だけに残る事故が起きやすい。",["CCNP","NW"],["ipv6","nat","dns","vpn"]],
+["netauto","ネットワーク自動化","ネットワークジドウカ","net",5,0,"機器設定をコードで管理・投入する手法","AnsibleやPythonで設定を投入し、テンプレート化して差分を管理する。手作業のコピペを排除する。","100台のスイッチに同じVLANを追加する作業は、手作業だとミスが必ず混ざる。設定のGit管理と組み合わせるのが現代の標準。",["CCNP"],["netconf","iac","git","idempotent"]],
+["netconf","NETCONF と YANG","ネットコンフ","net",6,1,"機器設定を構造化データで扱う標準規格","NETCONF/RESTCONFがプロトコル、YANGが設定内容を記述するモデル言語。CLIのテキスト解析に頼らず、確実に設定を扱える。","CLIのスクレイピングは機種やバージョンで壊れる。標準APIで扱えれば自動化が安定するが、機器側の対応状況にばらつきがある。",["CCNP"],["netauto","api","json","iac"]],
+["sdwan","SD-WAN","エスディーワン","net",6,1,"拠点間WANを集中制御し回線を柔軟に使う技術","コントローラが経路ポリシーを一元管理し、専用線とインターネット回線を用途別に自動で使い分ける。","回線コストの削減と、クラウド向け通信の直接切り出し(ローカルブレイクアウト)が主な導入理由。コントローラ障害時の挙動を必ず確認する。",["CCNP"],["dmvpn","vpn","qos","routing"]],
+["sdaccess","SD-Access","エスディーアクセス","net",7,1,"社内LANをポリシーで制御する構想と基盤","VXLANとLISPを土台に、利用者・端末の属性に応じたグループでアクセスを制御する。物理配置に依存しない設計になる。","VLANとACLでの制御をやめ、役割ベースに置き換える発想。導入は大がかりで、既存網からの移行計画が最大の課題になる。",["CCNP"],["vxlan","lisp","dot1x","zerotrust"]],
+["wlc","無線LANコントローラとCAPWAP","ダブリューエルシー","net",5,1,"多数のアクセスポイントを集中管理する仕組み","APはCAPWAPトンネルでコントローラに接続し、設定と認証を委ねる。通信をコントローラ経由にする集中型と、APで折り返す分散型がある。","全通信をコントローラ経由にすると、そこが帯域とSPOFの両方になる。拠点数と通信量から集中/分散を選ぶのが設計の勘所。",["CCNP"],["rf","dot1x","spof","vlan"]],
+["rf","無線の基礎（チャネルと干渉）","アールエフ","net",5,1,"電波の割り当てと、混信を避ける考え方","2.4GHz帯は3チャネルしか重ならない組み合わせがなく混みやすい。5GHz/6GHz帯はチャネルが多く高速だが、障害物に弱い。","「無線が遅い」の原因はAPの台数不足より、チャネル重複と電波の相互干渉であることが多い。APを増やしすぎると逆効果になる。",["CCNP"],["wlc","latency","ethernet","voip"]],
+["bind","DNSサーバの運用","ディーエヌエスサーバ","srv",5,0,"自組織でゾーンを管理し名前を提供する役割","BINDやUnboundを使い、権威サーバ（自分のゾーンを答える）とキャッシュサーバ（外部を問い合わせて覚える）を分けて構成する。","権威とキャッシュを1台で兼ねるのはセキュリティ上避けるべき構成。ゾーン転送の許可範囲を絞らないと、内部の全ホスト名が外部に漏れる。",["LPIC2","NW","SC"],["dns","ttl","udp","zonetransfer"]],
+["zonetransfer","ゾーン転送とDNSSEC","ゾーンテンソウ","srv",6,0,"DNS情報の複製と、応答の正当性の保証","プライマリからセカンダリへゾーンを複製する。DNSSECは応答に署名を付け、改ざんやキャッシュポイズニングを検知できるようにする。","セカンダリの整備はDNSの可用性そのもの。DNSSECは鍵の更新（ロールオーバー）を誤ると全断するため、運用手順の整備が前提になる。",["LPIC2","SC","NW"],["bind","dns","pubkey","cert"]],
+["samba","Samba とファイル共有","サンバ","srv",5,0,"LinuxでWindows向けのファイル共有を提供する仕組み","SMB/CIFSプロトコルを実装し、Active Directoryに参加してWindows端末へ共有を提供できる。","文字コードと権限の対応付けが厄介で、日本語ファイル名の文字化けやアクセス権の食い違いが起きやすい。ACLの設計を最初に固める。",["LPIC2"],["nfs","charcode","permission","ldap"]],
+["ldap","LDAP とディレクトリ","エルダップ","srv",5,1,"利用者や機器の情報を階層的に管理する仕組み","Lightweight Directory Access Protocol。Active DirectoryやOpenLDAPが実装。認証情報を一元管理し、各サーバから参照する。","サーバごとにローカルユーザを作る運用は、退職者の削除漏れを必ず生む。ディレクトリに寄せることが監査対応の前提になる。",["LPIC2","SC"],["user","audit","samba","iam"]],
+["selinux","SELinux と強制アクセス制御","エスイーリナックス","srv",5,0,"権限とは別に、プロセスの動作を制限する仕組み","プロセスとファイルにラベルを付け、許可された組み合わせ以外を拒否する。rootでも制限を受ける。","「permissionは正しいのに動かない」の犯人。とりあえずdisabledにする現場も多いが、公開サーバでは有効化して個別に許可を書くのが本来。",["LPIC2","SC"],["permission","kernel","process","audit"]],
+["cluster","クラスタとフェイルオーバ","クラスタ","srv",6,0,"複数台で1つのサービスを継続させる仕組み","PacemakerやKeepalivedが監視し、障害時に仮想IPと処理を待機系へ移す。共有ストレージ型と複製型がある。","両系が同時に主系と誤認するスプリットブレインが最大の危険。フェンシング(強制停止)の設計を省くとデータ破壊に至る。",["LPIC2","AP"],["vrrp","ha","replication","spof"]],
+["netns","ネットワーク名前空間","ネットワークメイゼンクウカン","srv",6,0,"1台のLinuxに独立したネットワーク環境を作る仕組み","名前空間ごとに独立したインタフェース・経路表・ファイアウォールを持てる。コンテナのネットワーク分離はこの上に成り立つ。","コンテナの通信を追うには、ホスト側だけを見ても分からない。名前空間に入って確認する手順を知っているかで調査速度が変わる。",["LPIC2","CKA"],["container","kernel","routing","docker"]],
+["sysctl_tune","カーネルパラメータ調整","シスコントロールチューニング","srv",5,0,"OSの上限や挙動を用途に合わせて変更する作業","ファイルディスクリプタ上限、TCPバッファ、conntrack上限、swappinessなどをsysctlで調整し、/etc/sysctl.d に永続化する。","高負荷サーバでは既定値のままだと必ず頭打ちになる。ただし根拠なくネットの設定をコピーすると副作用が出るため、変更理由を記録する。",["LPIC2"],["kernel","conntrack","memory","tcp"]],
+["ebpf","eBPF","イービーピーエフ","srv",7,1,"カーネル内で安全にプログラムを動かす仕組み","extended Berkeley Packet Filter。カーネルを書き換えずに、通信の観測・フィルタ・負荷分散を高速に実装できる。","CiliumやFalcoといった最新の可観測性・セキュリティ基盤の中核。今後のインフラで存在感が増す領域で、名前を知っているだけでも差が出る。",["LPIC2","CKA"],["kernel","netns","observability","container"]],
+["mail","メール認証（SPF/DKIM/DMARC）","メールニンショウ","srv",5,1,"なりすましメールを防ぐ3つの仕組み","SPFは送信元IPをDNSで宣言、DKIMは電子署名で改ざんを検知、DMARCは両者の結果に応じた扱いを指定する。","設定不備で自社メールが迷惑メール扱いされる事故が頻発する。ドメイン移管やメール基盤の移行では必ず確認すべき項目。",["LPIC2","SC"],["dns","pubkey","cert","compliance"]],
+["dx","Direct Connect と専用線接続","ダイレクトコネクト","cld",5,1,"クラウドと自社網を専用線で直結する仕組み","インターネットを経由せず、安定した帯域と低遅延で接続する。BGPで経路を交換する。","開通に数週間〜数ヶ月かかるため、移行計画では最初に着手すべき項目。冗長化しないと単一障害点になり、VPNをバックアップに併用する。",["SAP","SAA","NW"],["bgp","vpn","vpc","spof"]],
+["tgw","Transit Gateway","トランジットゲートウェイ","cld",6,0,"多数のネットワークを中央で束ねる接続点","VPC同士やオンプレとの接続をハブ型に集約する。個別にピア接続する方式に比べ、構成が単純になり拡張しやすい。","VPCが十数個を超えると、1対1のピア接続では管理が破綻する。ルートテーブルの設計で通信可能な組み合わせを制御する。",["SAP"],["vpc","dx","routing","org"]],
+["privatelink","PrivateLink とエンドポイント","プライベートリンク","cld",6,0,"クラウドサービスへ閉域で接続する仕組み","インターネットゲートウェイを通らず、VPC内部からサービスへ直接到達する。通信が外部網に出ない。","「S3へのアクセスをインターネット経由にしない」という要件は監査で頻出する。NAT Gatewayの通信費削減にもつながる。",["SAP","SAA","SC"],["vpc","nat","objectstorage","zerotrust"]],
+["org","マルチアカウント設計","マルチアカウントセッケイ","cld",6,0,"用途ごとにアカウントを分けて統制する構成","本番・検証・監査などをアカウント単位で分離し、組織全体のポリシーで一括制御する。請求も集約できる。","1アカウントに全環境を同居させると、検証の操作ミスが本番に届く。権限の境界をアカウントで引くのが最も確実な分離手段。",["SAP"],["iam","tgw","audit","cost"]],
+["migration7r","移行の7つのR","イコウノナナツノアール","cld",5,0,"既存システムをクラウドへ移す7つの選択肢","そのまま移すRehost、少し最適化するReplatform、作り直すRefactor、買い替えるRepurchase、そのまま残すRetain、廃止するRetire、再配置するRelocate。","全部を作り直そうとして頓挫する案件は多い。まずRehostで移してから段階的に最適化する判断ができると、現実的な計画になる。",["SAP","SAA"],["cloud","cost","warch","requirement"]],
+["warch","Well-Architected Framework","ウェルアーキテクテッド","cld",5,0,"クラウド設計を評価する6つの観点","運用性・セキュリティ・信頼性・性能効率・コスト最適化・持続可能性。それぞれに設計上の問いが用意されている。","設計レビューのチェックリストとして実用的。「なんとなく良さそう」を、観点ごとの根拠ある説明に変えられる。",["SAP","SAA"],["ha","cost","iam","migration7r"]],
+["costopt","クラウドのコスト最適化","コストサイテキカ","cld",5,0,"利用形態に応じた割引と無駄の削減","常時稼働にはリザーブド/Savings Plans、中断可能な処理にはSpot、使わない時間は停止。ストレージは階層化する。","クラウド費用は放置すると必ず膨らむ。タグ付けで部門別に可視化し、月次で棚卸しする運用がないと削減は進まない。",["SAP","SAA"],["cost","autoscale","objectstorage","org"]],
+["multiregion","マルチリージョン設計","マルチリージョンセッケイ","cld",7,0,"複数の地理的リージョンにまたがる構成","常時稼働のアクティブ/アクティブ、待機系を持つパイロットライト、バックアップのみなど段階がある。データ整合性が最難関。","リージョン全断は稀だが起きる。ただしコストと複雑さは跳ね上がるため、本当にRTOがそれを要求しているかを先に確認する。",["SAP"],["region","dr","replication","rto"]],
+["k8s_obj","Pod・Deployment・Service","ポッドデプロイメントサービス","cld",5,0,"Kubernetesの3つの基本単位","Podがコンテナの最小実行単位、Deploymentがその複製数と更新方法を管理し、Serviceが安定したアクセス先を提供する。","Podは使い捨てでIPも変わる。だからServiceが要る、という関係を理解しないと、通信できない原因を延々と追うことになる。",["CKA","SAA"],["k8s","container","lb","k8s_net","k8s_store"]],
+["k8s_net","Service と Ingress","サービストイングレス","cld",6,0,"クラスタ内外への通信の入口","ClusterIPは内部専用、NodePortはノードのポート公開、LoadBalancerは外部LB連携。IngressはL7で経路を振り分ける。","外部公開の方式選択がインフラ担当の主戦場。IngressコントローラがどのLBと連携するかで、証明書管理の方法まで変わる。",["CKA","SAA"],["k8s_obj","lb","http","tls","vxlan"]],
+["k8s_store","PVとStorageClass","ピーブイトストレージクラス","cld",6,0,"コンテナに永続的な保存領域を与える仕組み","PersistentVolumeが実体、PersistentVolumeClaimが要求、StorageClassが払い出し方法を定義する。","コンテナは消えてもデータは残す必要がある。アクセスモード(単一ノードか複数か)の選択を誤ると、Podが別ノードで起動できなくなる。",["CKA"],["k8s_obj","san","nfs","sto_iops"]],
+["helm","Helm とマニフェスト管理","ヘルム","cld",5,0,"Kubernetesの設定をテンプレート化して配布する仕組み","Chartという単位でマニフェストをまとめ、環境ごとの値だけを差し替えて適用する。","検証と本番で同じChartを使い、値ファイルだけ分けるのが定石。手書きのYAMLを環境ごとにコピーすると必ず食い違う。",["CKA","SAA"],["k8s_obj","iac","env","cicd"]],
+["observability","可観測性の3本柱","カカンソクセイ","ops",5,0,"メトリクス・ログ・トレースで内部状態を推測する考え方","メトリクスは数値の時系列、ログは個別の出来事、トレースは1リクエストの経路。3つを突き合わせて原因に迫る。","監視は「既知の異常を検知する」、可観測性は「未知の問題を調査できる」。マイクロサービス化するとこの違いが決定的になる。",["AP","CKA"],["monitoring","tracing","prometheus","log"]],
+["prometheus","メトリクス設計","メトリクスセッケイ","ops",5,0,"何をどう数値化して記録するかの設計","Prometheusが定番で、対象から定期的に収集(プル型)する。カウンタ・ゲージ・ヒストグラムといった型を使い分ける。","平均値だけ見ると異常を見逃す。p95・p99のパーセンタイルで見るのが実務の基本。ラベルを増やしすぎると系列爆発で破綻する。",["AP","CKA"],["monitoring","observability","slo","latency"]],
+["tracing","分散トレーシング","ブンサントレーシング","ops",6,0,"1つのリクエストが辿った全経路を追跡する仕組み","トレースIDを引き回し、各サービスでの処理時間をスパンとして記録する。OpenTelemetryが標準化を進めている。","マイクロサービスで「どこが遅いか」を特定する唯一の現実的手段。導入にはアプリ側の対応が要るため、早期に合意しておく。",["AP","CKA"],["microservice","observability","latency","api"]],
+["errorbudget","エラーバジェット運用","エラーバジェット","ops",6,0,"許容できる失敗量を予算として扱う考え方","SLOが99.9%なら0.1%が予算。使い切ったら新機能より信頼性の改善を優先する、という判断基準にする。","「落とさないこと」だけを追うと開発が止まる。数値で線を引くことで、開発と運用の対立を交渉可能な議論に変えられる。",["AP"],["slo","monitoring","postmortem","availability"]],
+["capacity","キャパシティプランニング","キャパシティプランニング","ops",6,0,"将来の負荷を予測して資源を準備する作業","現在の使用率と成長率から、いつ上限に達するかを見積もる。調達リードタイムを逆算して発注時期を決める。","クラウドでも上限（クォータ）と予算の制約がある。「足りなくなってから増やす」では、キャンペーンや年度末の山に間に合わない。",["AP","SAP"],["monitoring","autoscale","cost","asset"]],
+["chaos","カオスエンジニアリング","カオスエンジニアリング","ops",7,0,"意図的に障害を起こして耐性を検証する手法","本番に近い環境でインスタンス停止や遅延注入を行い、想定通り復旧するかを確かめる。仮説を立てて小さく試すのが原則。","「冗長化したつもり」を暴くための手段。いきなり本番で行うものではなく、監視と復旧手順が揃ってから段階的に導入する。",["AP"],["ha","postmortem","errorbudget","dr"]]
+];
+const F = ["id","term","read","cat","lv","abbr","short","body","field","certs","rel"];
+const DB = RAW.map(r => Object.fromEntries(F.map((k,i)=>[k,r[i]])));
+const BY = Object.fromEntries(DB.map(d=>[d.id,d]));
+
+const CATS = {
+  net:{name:"ネットワーク",c:"net"}, srv:{name:"サーバ/OS",c:"srv"},
+  cld:{name:"クラウド",c:"cld"},     sec:{name:"セキュリティ",c:"sec"},
+  ops:{name:"運用/監視",c:"ops"},    sto:{name:"ストレージ",c:"sto"},
+  db :{name:"データベース",c:"db"},  dev:{name:"開発",c:"dev"},
+  hw :{name:"コンピュータ基礎",c:"hw"}, biz:{name:"プロジェクト",c:"biz"},
+};
+const CATKEYS = Object.keys(CATS);
+const CERTS = ["FE","AP","CCNA","LPIC","SAA","SC","CCNP","NW","LPIC2","SAP","CKA"];
+const CERT_NAME = {FE:"基本情報",AP:"応用情報",CCNA:"CCNA",LPIC:"LPIC-1",SAA:"AWS SAA",
+  SC:"情報セキュリティ",CCNP:"CCNP",NW:"NWスペシャリスト",LPIC2:"LPIC-2/3",SAP:"AWS SAP",CKA:"CKA"};
+const CERT_ADV = ["CCNP","NW","LPIC2","SAP","CKA"];
+
+/* ══════════════════════════════════════════════════════════
+   出題ロジック
+   分かる     → 習得カウント+1、10〜20日後に再確認
+   少し分かる → 2〜4日後（短い間隔）
+   分からない → 1〜3日後の無作為なタイミング
+   ══════════════════════════════════════════════════════════ */
+const todayStr=()=>new Date().toLocaleDateString("sv-SE");
+const addDays=(d,n)=>{const t=new Date(d+"T00:00:00");t.setDate(t.getDate()+n);return t.toLocaleDateString("sv-SE")};
+const daysBetween=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+const INTERVAL = { know:[10,20], half:[2,4], no:[1,3] };
+const nextDue = r => addDays(todayStr(), rnd(...INTERVAL[r]));
+const RATE = [
+  {r:"no",   l:"分からない", c:"var(--sec)",  hint:"1〜3日後"},
+  {r:"half", l:"少し分かる", c:"var(--srv)",  hint:"2〜4日後"},
+  {r:"know", l:"分かる",     c:"var(--sto)",  hint:"10〜20日後"},
+];
+
+/* 累計習得数に応じて出題レベルを自動で引き上げる */
+const LADDER = [
+  {need:0,   max:2, label:"入門"},
+  {need:20,  max:3, label:"基礎"},
+  {need:50,  max:3, label:"実践"},
+  {need:85,  max:4, label:"応用"},
+  {need:120, max:5, label:"上級"},
+  {need:160, max:6, label:"専門"},
+  {need:200, max:7, label:"熟達"},
+];
+function tier(known){
+  let t=LADDER[0];
+  for(const s of LADDER) if(known>=s.need) t=s;
+  return t;
+}
+function nextTier(known){ return LADDER.find(s=>s.need>known)||null; }
+
+const newProg=()=>({lv:0,due:todayStr(),seen:0,k:0,h:0,n:0,firstKnown:null});
+
+const blankState=()=>({v:1,prog:{},logs:[],
+  profile:{perDay:2,streak:0,longest:0,last:null,cats:CATKEYS.slice()},today:null});
+
+const KEY="infra:v1";
+const loadState=()=>{try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch{return null}};
+const saveState=st=>{try{localStorage.setItem(KEY,JSON.stringify({...st,logs:st.logs.slice(-4000)}));return true}catch{return false}};
+
+const knownCount = st => Object.values(st.prog).filter(p=>p.firstKnown).length;
+
+/* その日の出題を決めて固定する（同じ日に何度開いても同じ） */
+function buildToday(st){
+  const t=todayStr();
+  if(st.today && st.today.date===t) return st.today;
+  const tr=tier(knownCount(st));
+
+  const due=DB.filter(d=>st.prog[d.id] && st.prog[d.id].due<=t)
+              .sort((a,b)=>(st.prog[a.id].due<st.prog[b.id].due?-1:1))
+              .map(d=>d.id);
+
+  const on=st.profile.cats||CATKEYS;
+  const unseen=DB.filter(d=>!st.prog[d.id] && d.lv<=tr.max && on.includes(d.cat));
+  // 低いレベルから順に、同レベル内はランダム
+  unseen.sort((a,b)=> a.lv-b.lv || (Math.random()-.5));
+
+  const abbrPool=DB.filter(d=>d.abbr && on.includes(d.cat));
+  const term=(unseen.find(d=>d.abbr) || abbrPool[rnd(0,abbrPool.length-1)] || DB.find(d=>d.abbr)).id;
+  const fresh=unseen.filter(d=>d.id!==term).slice(0,st.profile.perDay).map(d=>d.id);
+
+  return {date:t, term, fresh, due:due.filter(i=>i!==term).slice(0,12), done:[]};
+}
+
+/* ══════════════════════════════════════════════════════════
+   アイコン
+   ══════════════════════════════════════════════════════════ */
+const Icon=({d})=>html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d=${d}/></svg>`;
+const I={
+  today:"M4 5h16v16H4zM8 3v4M16 3v4M4 10h16",
+  map:"M12 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M19 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M10.5 7 6.5 16M13.5 7l4 9",
+  list:"M4 6h16M4 12h16M4 18h10",
+  chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",
+  gear:"M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0-1.2-2.9H.8a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 2.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3H7a1.7 1.7 0 0 0 1-1.6V.8a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z",
+  x:"M18 6 6 18M6 6l12 12",
+  search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3",
+  flame:"M12 22c4 0 7-2.7 7-6.5 0-4.5-4-6-4-9.5-2 1-3 2.5-3 4.5-1-.5-1.5-1.5-1.5-3C8 9 5 11 5 15.5 5 19.3 8 22 12 22",
+  check:"M20 6 9 17l-5-5",
+  chev:"M9 18l6-6-6-6",
+  book:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+};
+
+/* ══════════════════════════════════════════════════════════
+   共通パーツ
+   ══════════════════════════════════════════════════════════ */
+const LvBar=({lv,cls})=>html`<span className=${"lvbar "+(cls||"")}>
+  ${[1,2,3,4,5,6,7].map(i=>html`<i key=${i} className=${i<=lv?"on":""}></i>`)}</span>`;
+
+function TermHead({d,dark}){
+  const c=CATS[d.cat];
+  return html`<div>
+    <div className="row" style=${{gap:"7px"}}>
+      <span className=${"tag "+(dark?"":"s-"+c.c)+" c-"+c.c}
+        style=${dark?{background:"var(--dark2)"}:{}}>
+        <span className=${"dot b-"+c.c}></span>${c.name}</span>
+      <${LvBar} lv=${d.lv} cls=${"c-"+c.c}/>
+      ${d.abbr?html`<span className="xs faint mono">略語</span>`:null}
+    </div>
+    <div className="term mt8" style=${dark?{color:"#fff"}:{}}>${d.term}</div>
+    <div className="reading">${d.read}</div>
+  </div>`;
+}
+
+const Certs=({list})=>html`<div className="wrap">
+  ${list.map(c=>html`<span key=${c} className="certtag">${CERT_NAME[c]||c}</span>`)}</div>`;
+
+/* ══════════════════════════════════════════════════════════
+   署名要素 — 知識マップ（自我ネットワーク）
+   ══════════════════════════════════════════════════════════ */
+function KMap({center,prog,onPick}){
+  const d=BY[center];
+  const rel=d.rel.map(r=>BY[r]).filter(Boolean).slice(0,7);
+  const W=320,H=320,cx=W/2,cy=H/2,R=112;
+  const known=id=>prog[id]&&prog[id].firstKnown;
+  const seen=id=>prog[id]&&prog[id].seen>0;
+  const col=x=>`var(--${x.cat})`;
+
+  const pts=rel.map((r,i)=>{
+    const a=(-Math.PI/2)+(i*2*Math.PI/rel.length);
+    return {d:r,x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)};
+  });
+
+  return html`<div>
+    <svg viewBox=${`0 0 ${W} ${H}`} style=${{width:"100%",height:"auto",display:"block"}}>
+      ${pts.map(p=>html`<line key=${"l"+p.d.id} x1=${cx} y1=${cy} x2=${p.x} y2=${p.y}
+        stroke=${known(p.d.id)?col(p.d):"#cbd5e1"} strokeWidth=${known(p.d.id)?1.8:1}
+        strokeDasharray=${seen(p.d.id)?"":"3 3"}/>`)}
+
+      ${pts.map(p=>html`<g key=${p.d.id} onClick=${()=>onPick(p.d.id)} style=${{cursor:"pointer"}}>
+        <circle cx=${p.x} cy=${p.y} r="21"
+          fill=${known(p.d.id)?col(p.d):"#fff"} stroke=${col(p.d)} strokeWidth="1.6"/>
+        <text x=${p.x} y=${p.y+3.5} textAnchor="middle"
+          style=${{fontSize:"9px",fontFamily:"var(--mono)",fontWeight:600,
+                   fill:known(p.d.id)?"#fff":col(p.d)}}>
+          ${p.d.term.length>7?p.d.term.slice(0,6)+"…":p.d.term}</text>
+      </g>`)}
+
+      <circle cx=${cx} cy=${cy} r="34" fill=${col(d)} opacity=${known(d.id)?1:.15}/>
+      <circle cx=${cx} cy=${cy} r="34" fill="none" stroke=${col(d)} strokeWidth="2"/>
+      <text x=${cx} y=${cy+4} textAnchor="middle"
+        style=${{fontSize:"11px",fontFamily:"var(--mono)",fontWeight:700,
+                 fill:known(d.id)?"#fff":col(d)}}>
+        ${d.term.length>8?d.term.slice(0,7)+"…":d.term}</text>
+    </svg>
+    <div className="row mt8 xs faint" style=${{justifyContent:"center",gap:"14px"}}>
+      <span className="row" style=${{gap:"5px"}}>
+        <span style=${{width:"9px",height:"9px",borderRadius:"999px",background:"var(--sto)"}}></span>習得済み</span>
+      <span className="row" style=${{gap:"5px"}}>
+        <span style=${{width:"9px",height:"9px",borderRadius:"999px",border:"1.5px solid var(--faint)"}}></span>未習得</span>
+      <span className="row" style=${{gap:"5px"}}>
+        <span style=${{width:"14px",height:"0",borderTop:"1px dashed var(--faint)"}}></span>未学習</span>
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   学習セッション
+   ══════════════════════════════════════════════════════════ */
+function Session({ids,st,onAnswer,onClose}){
+  const [i,setI]=useState(0);
+  const [open,setOpen]=useState(false);
+  const [cnt,setCnt]=useState({no:0,half:0,know:0});
+  const [gained,setGained]=useState(0);
+  const [done,setDone]=useState(false);
+  const t0=useRef(Date.now());
+
+  if(done){
+    const secs=Math.round((Date.now()-t0.current)/1000);
+    return html`<div className="sess" style=${{justifyContent:"center",padding:"0 26px"}}>
+      <div className="eyebrow" style=${{color:"#64748b"}}>Session complete</div>
+      <div className="num mt16" style=${{fontSize:"42px",fontWeight:300}}>${ids.length} 語</div>
+      <div className="mt32" style=${{borderTop:"1px solid var(--dark3)",paddingTop:"20px"}}>
+        ${[["分かる",cnt.know,"var(--sto)"],["少し分かる",cnt.half,"var(--srv)"],["分からない",cnt.no,"var(--sec)"]]
+          .map(([l,v,c])=>html`<div className="between" key=${l} style=${{marginBottom:"12px"}}>
+            <span className="sm" style=${{color:"#8b98ab"}}>${l}</span>
+            <span className="num" style=${{fontSize:"19px",fontWeight:600,color:c}}>${v}</span></div>`)}
+        <div className="between" style=${{marginBottom:"12px"}}>
+          <span className="sm" style=${{color:"#8b98ab"}}>新たに習得</span>
+          <span className="num" style=${{fontSize:"19px",fontWeight:600,color:gained?"#34d399":"#e8edf5"}}>+${gained}</span></div>
+        <div className="between">
+          <span className="sm" style=${{color:"#8b98ab"}}>所要時間</span>
+          <span className="num" style=${{fontSize:"19px",fontWeight:600}}>${Math.floor(secs/60)}分${String(secs%60).padStart(2,"0")}秒</span></div>
+      </div>
+      <button className="btn mt32" style=${{background:"#e8edf5",color:"var(--dark)"}}
+        onClick=${()=>onClose(gained)}>完了</button>
+    </div>`;
+  }
+
+  const d=BY[ids[i]];
+  const p=st.prog[d.id]||newProg();
+  const first=!p.seen;
+
+  const go=r=>{
+    const g=onAnswer(d.id,r);
+    setCnt(c=>({...c,[r]:c[r]+1}));
+    if(g) setGained(v=>v+1);
+    setOpen(false);
+    if(i>=ids.length-1) setDone(true); else setI(i+1);
+  };
+
+  return html`<div className="sess nosel">
+    <div style=${{padding:"calc(env(safe-area-inset-top) + 13px) 20px 0"}}>
+      <div className="between">
+        <button onClick=${()=>onClose(gained)} style=${{color:"#64748b",width:"25px",height:"25px"}}>
+          <${Icon} d=${I.x}/></button>
+        <span className="num sm" style=${{color:"#64748b"}}>
+          ${i+1} / ${ids.length}${first?"　新規":""}</span>
+      </div>
+      <div className="progress"><div style=${{width:`${i/ids.length*100}%`}}></div></div>
+    </div>
+
+    <div className="body">
+      <div className="mt20"><${TermHead} d=${d} dark=${true}/></div>
+      <p className="mt16" style=${{fontSize:"15px",color:"#b8c4d4"}}>${d.short}</p>
+
+      ${open?html`<div className="mt20" style=${{borderTop:"1px solid var(--dark2)",paddingTop:"16px"}}>
+        <p style=${{fontSize:"15px",lineHeight:1.85}}>${d.body}</p>
+        <div className="mt16 c-${d.cat}" style=${{color:`var(--${d.cat})`}}>
+          <div className="eyebrow" style=${{color:`var(--${d.cat})`}}>現場では</div>
+          <div className="field mt4" style=${{color:"#d6dfea"}}>${d.field}</div>
+        </div>
+        <div className="mt16">
+          <div className="eyebrow" style=${{color:"#64748b"}}>資格</div>
+          <div className="wrap mt4">${d.certs.map(c=>html`<span key=${c} className="certtag"
+            style=${{color:"#8b98ab",borderColor:"var(--dark3)"}}>${CERT_NAME[c]||c}</span>`)}</div>
+        </div>
+        <div className="mt16">
+          <div className="eyebrow" style=${{color:"#64748b"}}>つながる知識</div>
+          <div className="wrap mt4">${d.rel.map(r=>BY[r]).filter(Boolean).map(x=>html`
+            <span key=${x.id} className="certtag" style=${{color:`var(--${x.cat})`,borderColor:"var(--dark3)"}}>${x.term}</span>`)}</div>
+        </div>
+      </div>`:null}
+      <div style=${{height:"20px"}}></div>
+    </div>
+
+    <div style=${{padding:"0 20px calc(env(safe-area-inset-bottom) + 22px)"}}>
+      ${open?html`<div className="rate">
+        ${RATE.map(b=>html`<button key=${b.r} onClick=${()=>go(b.r)}>
+          <span className="bar" style=${{background:b.c}}></span>
+          <span className="lb">${b.l}</span>
+          <span className="nx num" style=${{color:"#7d8da3"}}>${b.hint}</span>
+        </button>`)}
+      </div>`
+      :html`<button className="btn" style=${{background:"#e8edf5",color:"var(--dark)"}}
+        onClick=${()=>setOpen(true)}>解説を見る</button>`}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   今日
+   ══════════════════════════════════════════════════════════ */
+function Today({st,today,onStart,onOpenTerm}){
+  const known=knownCount(st);
+  const tr=tier(known), nx=nextTier(known);
+  const t=todayStr();
+  const rest=[today.term,...today.fresh,...today.due].filter(id=>!today.done.includes(id));
+  const term=BY[today.term];
+  const doneToday=today.done.length;
+  const pct=nx?Math.round((known-tr.need)/(nx.need-tr.need)*100):100;
+
+  return html`<div>
+    <section className="pad top">
+      <div className="between">
+        <div className="eyebrow">Today — ${t}</div>
+        <div className="row xs faint" style=${{gap:"5px"}}>
+          <span style=${{width:"13px",height:"13px",color:st.profile.streak?"var(--srv)":"var(--faint)"}}>
+            <${Icon} d=${I.flame}/></span>
+          <span className="num">${st.profile.streak}日連続</span>
+        </div>
+      </div>
+
+      <!-- 今日の現場用語 -->
+      <div className="card mt12" style=${{borderColor:`var(--${term.cat})`,borderWidth:"1.5px"}}>
+        <div className="eyebrow" style=${{color:`var(--${term.cat})`}}>今日の現場用語</div>
+        <div className="mt8"><${TermHead} d=${term}/></div>
+        <p className="sm mute mt8">${term.short}</p>
+        <div className="wrap mt12"><${Certs} list=${term.certs}/></div>
+        <button className="btn sm mt12 ghost" onClick=${()=>onOpenTerm(term.id)}>詳しく見る</button>
+      </div>
+
+      <!-- 今日の学習 -->
+      <div className="card mt12">
+        <div className="between">
+          <div>
+            <div className="eyebrow">今日の学習</div>
+            <div className="num mt4" style=${{fontSize:"30px",fontWeight:300}}>
+              ${rest.length}<span style=${{fontSize:"15px",color:"var(--mute)",marginLeft:"4px"}}>語</span></div>
+          </div>
+          <div className="xs faint" style=${{textAlign:"right",lineHeight:1.7}}>
+            新規 ${today.fresh.filter(i=>!today.done.includes(i)).length+(today.done.includes(today.term)?0:1)}<br/>
+            復習 ${today.due.filter(i=>!today.done.includes(i)).length}
+          </div>
+        </div>
+        <button className="btn mt12" disabled=${!rest.length} onClick=${()=>onStart(rest)}>
+          ${rest.length?"はじめる":"今日は完了しました"}</button>
+        ${doneToday>0?html`<p className="xs faint mt8" style=${{textAlign:"center"}}>今日 ${doneToday} 語 学習済み</p>`:null}
+      </div>
+    </section>
+
+    <div className="pad mt12">
+      <!-- 累計知識量 -->
+      <div className="card">
+        <div className="between">
+          <div>
+            <div className="xs mute">累計の知識量</div>
+            <div className="num" style=${{fontSize:"36px",fontWeight:600,lineHeight:1.2}}>${known}
+              <span style=${{fontSize:"15px",color:"var(--faint)",fontWeight:400}}> / ${DB.length}</span></div>
+          </div>
+          <div style=${{textAlign:"right"}}>
+            <div className="tag s-net c-net">${tr.label}</div>
+            <div className="xs faint mt4">出題レベル 〜${tr.max}</div>
+          </div>
+        </div>
+        <div className="meter mt12"><div className="b-net" style=${{width:`${pct}%`}}></div></div>
+        <p className="xs faint mt8">
+          ${nx?`あと ${nx.need-known} 語 覚えると「${nx.label}」に上がり、レベル${nx.max}の内容が出はじめます`
+              :"全レベルが出題対象です"}</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   用語の詳細
+   ══════════════════════════════════════════════════════════ */
+function Detail({id,st,onClose,onPick}){
+  const d=BY[id]; const p=st.prog[id];
+  return html`<div style=${{position:"fixed",inset:0,background:"var(--paper)",zIndex:55,overflowY:"auto"}}>
+    <div className="pad top" style=${{paddingBottom:"40px"}}>
+      <button className="row" onClick=${onClose} style=${{color:"var(--mute)",fontSize:"13px"}}>
+        <span style=${{width:"16px",height:"16px",transform:"rotate(180deg)"}}><${Icon} d=${I.chev}/></span>閉じる</button>
+      <div className="mt16"><${TermHead} d=${d}/></div>
+      <p className="mt12" style=${{fontSize:"15px"}}>${d.short}</p>
+      <div className="card mt16">
+        <p style=${{fontSize:"14.5px",lineHeight:1.85}}>${d.body}</p>
+      </div>
+      <div className="card mt12" style=${{background:`var(--${d.cat}-s)`,borderColor:"transparent"}}>
+        <div className="eyebrow" style=${{color:`var(--${d.cat})`}}>現場では</div>
+        <div className="field mt4" style=${{color:`var(--${d.cat})`}}>
+          <span style=${{color:"var(--ink2)"}}>${d.field}</span></div>
+      </div>
+      <div className="mt16">
+        <div className="eyebrow">重要な資格</div>
+        <div className="mt8"><${Certs} list=${d.certs}/></div>
+      </div>
+      <div className="mt20">
+        <div className="eyebrow">知識マップ</div>
+        <div className="card mt8"><${KMap} center=${id} prog=${st.prog} onPick=${onPick}/></div>
+      </div>
+      ${p?html`<div className="card mt12">
+        <div className="eyebrow">学習の記録</div>
+        <div className="row mt8 num sm mute" style=${{gap:"16px"}}>
+          <span>出題 ${p.seen}回</span>
+          <span className="c-sto">分かる ${p.k}</span>
+          <span className="c-srv">少し ${p.h}</span>
+          <span className="c-sec">不明 ${p.n}</span>
+        </div>
+        <p className="xs faint mt8">次回 ${p.due}${p.firstKnown?`　初めて分かった日 ${p.firstKnown}`:""}</p>
+      </div>`:html`<p className="xs faint mt16">まだ出題されていません。</p>`}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   マップ
+   ══════════════════════════════════════════════════════════ */
+function MapView({st,onOpen}){
+  const [center,setCenter]=useState(()=>{
+    const seen=DB.filter(d=>st.prog[d.id]&&st.prog[d.id].seen);
+    return (seen[seen.length-1]||BY.dns||DB[0]).id;
+  });
+  const d=BY[center];
+  const known=id=>st.prog[id]&&st.prog[id].firstKnown;
+  const nb=d.rel.map(r=>BY[r]).filter(Boolean);
+  const gotNb=nb.filter(x=>known(x.id)).length;
+
+  return html`<div className="pad top" style=${{paddingBottom:"24px"}}>
+    <div className="eyebrow">Knowledge map</div>
+    <h2 className="title">知識マップ</h2>
+    <p className="xs mute mt4">丸をタップすると、その用語を中心に描き直します。</p>
+
+    <div className="card mt16"><${KMap} center=${center} prog=${st.prog} onPick=${setCenter}/></div>
+
+    <div className="card mt12">
+      <${TermHead} d=${d}/>
+      <p className="sm mute mt8">${d.short}</p>
+      <div className="row mt12" style=${{gap:"8px"}}>
+        <button className="btn sm" onClick=${()=>onOpen(center)}>詳しく見る</button>
+      </div>
+      <p className="xs faint mt12">
+        つながる ${nb.length} 語のうち ${gotNb} 語を習得済み
+        ${known(center)?"　この用語は習得済みです":""}
+      </p>
+    </div>
+
+    <div className="mt20">
+      <div className="eyebrow">カテゴリから探す</div>
+      ${Object.entries(CATS).map(([k,c])=>{
+        const all=DB.filter(x=>x.cat===k);
+        const got=all.filter(x=>known(x.id)).length;
+        return html`<div className="card mt8" key=${k}>
+          <div className="between">
+            <span className="row" style=${{gap:"7px"}}>
+              <span className=${"dot b-"+c.c}></span><b className="sm">${c.name}</b></span>
+            <span className=${"num xs c-"+c.c}>${got} / ${all.length}</span>
+          </div>
+          <div className="meter mt8"><div className=${"b-"+c.c} style=${{width:`${got/all.length*100}%`}}></div></div>
+          <div className="wrap mt8">
+            ${all.slice(0,10).map(x=>html`<button key=${x.id} onClick=${()=>setCenter(x.id)}
+              className="certtag mono" style=${known(x.id)?{color:`var(--${k})`,borderColor:`var(--${k})`}:{}}>
+              ${x.term}</button>`)}
+            ${all.length>10?html`<span className="xs faint">ほか ${all.length-10}</span>`:null}
+          </div>
+        </div>`;
+      })}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   一覧
+   ══════════════════════════════════════════════════════════ */
+function ListView({st,onOpen}){
+  const [q,setQ]=useState("");
+  const [cat,setCat]=useState("");
+  const [cert,setCert]=useState("");
+  const known=id=>st.prog[id]&&st.prog[id].firstKnown;
+
+  const list=useMemo(()=>{
+    const k=q.trim().toLowerCase();
+    return DB.filter(d=>
+      (!cat||d.cat===cat) && (!cert||d.certs.includes(cert)) &&
+      (!k||`${d.term} ${d.read} ${d.short} ${d.body}`.toLowerCase().includes(k))
+    ).sort((a,b)=>a.lv-b.lv);
+  },[q,cat,cert]);
+
+  return html`<div className="pad top" style=${{paddingBottom:"24px"}}>
+    <div className="eyebrow">Glossary</div>
+    <div className="between mt4">
+      <h2 className="title">用語集</h2>
+      <span className="num sm faint">${list.length} / ${DB.length}</span>
+    </div>
+
+    <div className="card mt12 row" style=${{padding:"9px 12px",gap:"8px"}}>
+      <span style=${{width:"15px",height:"15px",color:"var(--faint)",flex:"none"}}><${Icon} d=${I.search}/></span>
+      <input value=${q} onChange=${e=>setQ(e.target.value)} placeholder="用語・説明から探す"
+        style=${{width:"100%",fontSize:"14px"}}/>
+    </div>
+
+    <div className="wrap mt8">
+      <button className=${"certtag"+(cat?"":" mono")} onClick=${()=>setCat("")}
+        style=${cat?{}:{color:"#fff",background:"var(--ink)",borderColor:"var(--ink)"}}>すべて</button>
+      ${Object.entries(CATS).map(([k,c])=>html`<button key=${k} className="certtag" onClick=${()=>setCat(cat===k?"":k)}
+        style=${cat===k?{color:"#fff",background:`var(--${k})`,borderColor:`var(--${k})`}:{color:`var(--${k})`}}>
+        ${c.name}</button>`)}
+    </div>
+    <div className="wrap mt8">
+      ${CERTS.map(c=>html`<button key=${c} className="certtag mono" onClick=${()=>setCert(cert===c?"":c)}
+        style=${cert===c?{color:"#fff",background:"var(--ink)",borderColor:"var(--ink)"}:{}}>
+        ${CERT_NAME[c]}</button>`)}
+    </div>
+
+    <div className="mt12">
+      ${list.map(d=>html`<button key=${d.id} onClick=${()=>onOpen(d.id)}
+        className="card mt8" style=${{width:"100%",textAlign:"left",display:"block",
+          borderLeft:`3px solid var(--${d.cat})`}}>
+        <div className="between">
+          <span className="mono" style=${{fontSize:"16px",fontWeight:600}}>${d.term}</span>
+          <span className="row" style=${{gap:"7px"}}>
+            <${LvBar} lv=${d.lv} cls=${"c-"+d.cat}/>
+            ${known(d.id)?html`<span style=${{width:"15px",height:"15px",color:"var(--sto)"}}><${Icon} d=${I.check}/></span>`
+              :html`<span style=${{width:"15px",height:"15px",color:"#dde3ea"}}><${Icon} d=${I.chev}/></span>`}
+          </span>
+        </div>
+        <div className="xs faint">${d.read}</div>
+        <div className="sm mute mt4">${d.short}</div>
+      </button>`)}
+      ${!list.length?html`<p className="sm faint mt32" style=${{textAlign:"center"}}>該当する用語がありません。</p>`:null}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   記録
+   ══════════════════════════════════════════════════════════ */
+function Stats({st}){
+  const known=knownCount(st);
+  const tr=tier(known);
+  const t=todayStr();
+  const kn=id=>st.prog[id]&&st.prog[id].firstKnown;
+
+  const byCat=Object.entries(CATS).map(([k,c])=>{
+    const all=DB.filter(x=>x.cat===k);
+    return {k,...c,all:all.length,got:all.filter(x=>kn(x.id)).length};
+  });
+  const byLv=[1,2,3,4,5,6,7].map(l=>{
+    const all=DB.filter(x=>x.lv===l);
+    return {l,all:all.length,got:all.filter(x=>kn(x.id)).length};
+  });
+  const byCert=CERTS.map(c=>{
+    const all=DB.filter(x=>x.certs.includes(c));
+    return {c,all:all.length,got:all.filter(x=>kn(x.id)).length};
+  }).sort((a,b)=>b.all-a.all);
+
+  const last14=Array.from({length:14},(_,i)=>{
+    const d=addDays(t,-(13-i));
+    return {d,n:st.logs.filter(l=>l.d===d).length};
+  });
+  const maxN=Math.max(1,...last14.map(x=>x.n));
+  const weak=DB.filter(d=>st.prog[d.id]&&st.prog[d.id].n>=2&&!kn(d.id))
+    .sort((a,b)=>st.prog[b.id].n-st.prog[a.id].n).slice(0,8);
+
+  return html`<div className="pad top" style=${{paddingBottom:"24px"}}>
+    <div className="eyebrow">Progress</div>
+    <h2 className="title">記録</h2>
+
+    <div className="card mt16">
+      <div className="xs mute">累計の知識量</div>
+      <div className="num" style=${{fontSize:"42px",fontWeight:600,lineHeight:1.2}}>${known}</div>
+      <div className="xs faint">全 ${DB.length} 語中　現在のランク: ${tr.label}</div>
+      <div className="meter mt12"><div className="b-net" style=${{width:`${known/DB.length*100}%`}}></div></div>
+    </div>
+
+    <div className="card mt12">
+      <div className="eyebrow">この2週間の学習</div>
+      <div className="row mt12" style=${{alignItems:"flex-end",height:"56px",gap:"4px"}}>
+        ${last14.map(x=>html`<div key=${x.d} style=${{flex:1}}>
+          <div className=${x.n?"b-net":""} style=${{height:`${x.n/maxN*46+2}px`,borderRadius:"3px 3px 0 0",
+            background:x.n?"var(--net)":"#e8ecf1"}} title=${`${x.d} ${x.n}語`}></div></div>`)}
+      </div>
+      <div className="between xs faint mt4"><span>${last14[0].d.slice(5)}</span><span>今日</span></div>
+    </div>
+
+    <div className="card mt12">
+      <div className="eyebrow">分野別</div>
+      ${byCat.map(c=>html`<div className="mt12" key=${c.k}>
+        <div className="between xs"><span className="mute">${c.name}</span>
+          <span className=${"num c-"+c.c}>${c.got} / ${c.all}</span></div>
+        <div className="meter mt4"><div className=${"b-"+c.c} style=${{width:`${c.got/c.all*100}%`}}></div></div>
+      </div>`)}
+    </div>
+
+    <div className="card mt12">
+      <div className="eyebrow">難易度別</div>
+      ${byLv.map(x=>html`<div className="mt12" key=${x.l}>
+        <div className="between xs"><span className="mute row" style=${{gap:"7px"}}>
+          <${LvBar} lv=${x.l} cls="c-net"/>レベル${x.l}</span>
+          <span className="num faint">${x.got} / ${x.all}</span></div>
+        <div className="meter mt4"><div className="b-net" style=${{width:`${x.got/x.all*100}%`}}></div></div>
+      </div>`)}
+    </div>
+
+    <div className="card mt12">
+      <div className="eyebrow">資格別のカバー率</div>
+      <p className="xs faint mt4">その資格で重要とされる用語のうち、習得済みの割合</p>
+      ${byCert.filter(x=>!CERT_ADV.includes(x.c)).map(x=>html`<div className="mt12" key=${x.c}>
+        <div className="between xs"><span className="mute mono">${CERT_NAME[x.c]}</span>
+          <span className="num faint">${x.got} / ${x.all}</span></div>
+        <div className="meter mt4"><div className="b-ops" style=${{width:`${x.got/x.all*100}%`}}></div></div>
+      </div>`)}
+      <div className="eyebrow mt20">上級資格</div>
+      <p className="xs faint mt4">実務1〜2年以降に狙う領域です。今は0%で構いません。</p>
+      ${byCert.filter(x=>CERT_ADV.includes(x.c)).map(x=>html`<div className="mt12" key=${x.c}>
+        <div className="between xs"><span className="mute mono">${CERT_NAME[x.c]}</span>
+          <span className="num faint">${x.got} / ${x.all}</span></div>
+        <div className="meter mt4"><div className="b-sec" style=${{width:`${x.got/x.all*100}%`}}></div></div>
+      </div>`)}
+    </div>
+
+    ${weak.length?html`<div className="card mt12">
+      <div className="eyebrow">つまずいている用語</div>
+      <p className="xs faint mt4">「分からない」が2回以上で、まだ習得できていないもの</p>
+      <div className="wrap mt8">
+        ${weak.map(d=>html`<span key=${d.id} className="certtag mono"
+          style=${{color:"var(--sec)",borderColor:"#fecdd3"}}>${d.term} ×${st.prog[d.id].n}</span>`)}
+      </div>
+    </div>`:null}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   設定
+   ══════════════════════════════════════════════════════════ */
+function Setting({st,update,say}){
+  const [io,setIo]=useState("");const [show,setShow]=useState(false);
+  const known=knownCount(st);
+  const doExport=()=>{const s=JSON.stringify(st);setIo(s);setShow(true);
+    if(navigator.clipboard) navigator.clipboard.writeText(s).then(()=>say("コピーしました"),()=>say("下の欄からコピーしてください"));};
+  const doImport=()=>{try{const d=JSON.parse(io);if(!d.prog)throw 0;
+    update({...blankState(),...d});say("復元しました");setShow(false);}catch{say("読み込めませんでした")}};
+
+  return html`<div className="pad top" style=${{paddingBottom:"24px"}}>
+    <div className="eyebrow">Settings</div>
+    <h2 className="title">設定</h2>
+
+    <div className="card mt16">
+      <h3>1日に紹介する新しい知識</h3>
+      <div className="between mt12"><span className="sm mute">新規の語数</span>
+        <b className="num sm">${st.profile.perDay} 語</b></div>
+      <input type="range" min="1" max="3" step="1" value=${st.profile.perDay}
+        onChange=${e=>update({...st,profile:{...st.profile,perDay:Number(e.target.value)},today:null})}
+        style=${{width:"100%",marginTop:"8px",accentColor:"var(--net)"}}/>
+      <p className="xs faint mt8">これとは別に、復習が必要な語が自動で加わります。
+        変更すると今日の出題が組み直されます。</p>
+    </div>
+
+    <div className="card mt12">
+      <h3>出題する分野</h3>
+      <p className="xs mute mt8">選んだ分野からだけ新しい知識が出ます。復習はどの分野でも続きます。</p>
+      <div className="wrap mt12">
+        ${CATKEYS.map(k=>{
+          const on=(st.profile.cats||CATKEYS).includes(k);
+          const n=DB.filter(d=>d.cat===k).length;
+          return html`<button key=${k} className="certtag" onClick=${()=>{
+            const cur=st.profile.cats||CATKEYS;
+            const next=on?cur.filter(x=>x!==k):[...cur,k];
+            if(!next.length) return say("1つ以上選んでください");
+            update({...st,profile:{...st.profile,cats:next},today:null});
+          }} style=${on?{color:"#fff",background:`var(--${k})`,borderColor:`var(--${k})`}
+                       :{color:"var(--faint)"}}>${CATS[k].name} ${n}</button>`;
+        })}
+      </div>
+      <p className="xs faint mt8">
+        インフラに集中したいときは ネットワーク・サーバ・運用 だけに絞る、
+        基本情報の対策なら全部を選ぶ、といった使い分けができます。
+      </p>
+    </div>
+
+    <div className="card mt12">
+      <h3>難易度の上がり方</h3>
+      <p className="xs mute mt8">累計の知識量に応じて、出題される内容が自動で難しくなります。</p>
+      ${LADDER.map((s,i)=>{
+        const now=tier(known).label===s.label;
+        return html`<div className="between mt8" key=${s.label}
+          style=${{opacity:known>=s.need?1:.4}}>
+          <span className="sm row" style=${{gap:"8px"}}>
+            <span className=${"tag "+(now?"s-net c-net":"")} style=${now?{}:{color:"var(--mute)"}}>${s.label}</span>
+            <span className="xs faint">${s.need}語〜</span></span>
+          <span className="xs faint">レベル 〜${s.max}</span>
+        </div>`;
+      })}
+    </div>
+
+    <div className="card mt12">
+      <h3>再出題のタイミング</h3>
+      <div className="mt8">
+        ${RATE.map(b=>html`<div className="between mt8" key=${b.r}>
+          <span className="sm row" style=${{gap:"8px"}}>
+            <span style=${{width:"20px",height:"3px",borderRadius:"2px",background:b.c,display:"block"}}></span>
+            ${b.l}</span>
+          <span className="xs faint">${b.hint}</span></div>`)}
+      </div>
+      <p className="xs faint mt12">「分からない」は無作為な日に再び出題されます。
+        「分かる」でも定着確認のため、しばらく後にもう一度出ます。</p>
+    </div>
+
+    <div className="card mt12">
+      <h3>バックアップ</h3>
+      <p className="xs mute mt8">記録はこの端末の中だけにあります。
+        書き出したテキストをメモアプリに貼っておくと、機種変更でも復元できます。</p>
+      <div className="row mt12" style=${{gap:"8px"}}>
+        <button className="btn sm ghost" onClick=${doExport}>書き出す</button>
+        <button className="btn sm ghost" onClick=${()=>setShow(!show)}>読み込む</button>
+      </div>
+      ${show?html`<${React.Fragment}>
+        <textarea className="card mt12" rows="4" value=${io} onChange=${e=>setIo(e.target.value)}
+          placeholder="ここにバックアップを貼り付けて「復元する」"
+          style=${{width:"100%",fontSize:"11px",background:"#f1f5f9"}}></textarea>
+        <button className="btn sm mt8" disabled=${!io.trim()} onClick=${doImport}>復元する</button>
+      <//>`:null}
+    </div>
+
+    <button className="btn ghost mt24" style=${{border:"1px solid var(--line)",background:"transparent",
+      color:"var(--mute)",fontSize:"14px"}}
+      onClick=${()=>{if(confirm("すべての学習記録を消します。よろしいですか？")){update(blankState());say("初期化しました");}}}>
+      すべて初期化</button>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   アプリ本体
+   ══════════════════════════════════════════════════════════ */
+const TABS=[["today","今日",I.today],["map","マップ",I.map],
+            ["list","用語集",I.list],["stats","記録",I.chart],["set","設定",I.gear]];
+
+function App(){
+  const [st,setSt]=useState(()=>loadState()||blankState());
+  const [tab,setTab]=useState("today");
+  const [sess,setSess]=useState(null);
+  const [detail,setDetail]=useState(null);
+  const [toast,setToast]=useState(null);
+  const [err,setErr]=useState(false);
+  const [addHome,setAddHome]=useState(false);
+
+  const say=m=>{setToast(m);setTimeout(()=>setToast(null),2200)};
+  const update=next=>{setSt(next);setErr(!saveState(next))};
+
+  useEffect(()=>{
+    const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+    const stand=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+    setAddHome(iOS&&!stand);
+  },[]);
+
+  // 日付が変わったら今日の出題を組み直す
+  const today=useMemo(()=>buildToday(st),[st]);
+  useEffect(()=>{
+    if(!st.today||st.today.date!==today.date) update({...st,today});
+  },[today.date]);
+
+  const answer=(id,r)=>{
+    const t=todayStr();
+    const p=st.prog[id]||newProg();
+    const wasKnown=!!p.firstKnown;
+    const np={...p, lv:r==="know"?3:r==="half"?2:1, seen:p.seen+1,
+      k:p.k+(r==="know"?1:0), h:p.h+(r==="half"?1:0), n:p.n+(r==="no"?1:0),
+      due:nextDue(r), firstKnown:p.firstKnown||(r==="know"?t:null)};
+
+    const pf={...st.profile};
+    if(pf.last!==t){
+      pf.streak=pf.last===addDays(t,-1)?pf.streak+1:1;
+      pf.longest=Math.max(pf.longest,pf.streak); pf.last=t;
+    }
+    const td={...(st.today||today)};
+    if(!td.done.includes(id)) td.done=[...td.done,id];
+
+    update({...st, prog:{...st.prog,[id]:np}, profile:pf, today:td,
+      logs:[...st.logs,{i:id,d:t,r}]});
+    return !wasKnown && r==="know";
+  };
+
+  const cur = st.today && st.today.date===today.date ? st.today : today;
+
+  return html`<div className="app">
+    ${err?html`<div className="warn" style=${{background:"#fef3c7",color:"#92400e"}}>
+      保存に失敗しました。記録が残らない可能性があります。</div>`:null}
+    ${addHome?html`<div className="warn" style=${{background:"var(--net-s)",color:"var(--net)"}}>
+      共有ボタン →「ホーム画面に追加」でアプリとして使えます</div>`:null}
+
+    ${tab==="today"?html`<${Today} st=${st} today=${cur}
+      onStart=${ids=>setSess(ids)} onOpenTerm=${setDetail}/>`:null}
+    ${tab==="map"?html`<${MapView} st=${st} onOpen=${setDetail}/>`:null}
+    ${tab==="list"?html`<${ListView} st=${st} onOpen=${setDetail}/>`:null}
+    ${tab==="stats"?html`<${Stats} st=${st}/>`:null}
+    ${tab==="set"?html`<${Setting} st=${st} update=${update} say=${say}/>`:null}
+
+    <nav className="tabbar">
+      ${TABS.map(([id,label,d])=>{
+        const rest=[cur.term,...cur.fresh,...cur.due].filter(i=>!cur.done.includes(i)).length;
+        return html`<button key=${id} className=${"tab"+(tab===id?" on":"")} onClick=${()=>setTab(id)}>
+          <${Icon} d=${d}/><span>${label}</span>
+          ${id==="today"&&rest>0?html`<span className="badge num">${rest}</span>`:null}
+        </button>`;
+      })}
+    </nav>
+
+    ${sess?html`<${Session} ids=${sess} st=${st} onAnswer=${answer}
+      onClose=${g=>{setSess(null); if(g>0) say(`${g}語を新しく習得しました`);}}/>`:null}
+
+    ${detail?html`<${Detail} id=${detail} st=${st}
+      onClose=${()=>setDetail(null)} onPick=${setDetail}/>`:null}
+
+    ${toast?html`<div className="toast">${toast}</div>`:null}
+  </div>`;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App}/>`);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
